@@ -47,6 +47,30 @@ service cloud.firestore {
         && (!('buddyX' in d) || (d.buddyX is int && d.buddyX >= -1 && d.buddyX <= 100))
         && (!('mutedPosts' in d) || (d.mutedPosts is list && d.mutedPosts.size() <= 300));
     }
+    // On updates only the fields a write actually changes are checked, so one stale field (a plan that ran out while
+    // wearing its effects, an old picture, a long muted list…) can never block purchases, collects or anything else.
+    function profileChangeOk(d, k) {
+      return (!k.hasAny(['name', 'nameLower']) || (d.name is string && d.name.size() >= 2 && d.name.size() <= 24 && d.nameLower == d.name.lower()))
+        && (!k.hasAny(['bio']) || (d.bio is string && d.bio.size() <= 300))
+        && (!k.hasAny(['avatar']) || (okImage(d.avatar) && d.avatar.size() < 120000) || (mediaRef(d.avatar) && isLite()))
+        && (!k.hasAny(['banner']) || !mediaRef(d.banner) || isLite())
+        && (!k.hasAny(['buddyX']) || (d.buddyX is int && d.buddyX >= -1 && d.buddyX <= 100))
+        && (!k.hasAny(['mutedPosts']) || (d.mutedPosts is list && d.mutedPosts.size() <= 300));
+    }
+    function tierChangeOk(d, k) {
+      let s = existsAfter(subPath(uid())) ? getAfter(subPath(uid())).data : {};
+      return (!k.hasAny(['tier', 'tierUntil']) || d.get('tier', '') == '' || (d.tier in ['lite', 'pro', 'ultimate'] && s.get(d.tier, null) == d.get('tierUntil', 0)))
+        && (!k.hasAny(['up', 'upUntil']) || d.get('up', false) == false || s.get('upgrade', null) == d.get('upUntil', 0))
+        && (!k.hasAny(['nameFont']) || !(d.nameFont in ['script', 'pixel', 'gothic', 'wide']) || isLite())
+        && (!k.hasAny(['cardBorder']) || d.cardBorder in ['', 'none'] || isLite())
+        && (!k.hasAny(['cardStyle']) || !(d.cardStyle in ['aurora', 'holo', 'midnight']) || isLite());
+    }
+    function equipChangeOk(d, k) {
+      let own = d.get('owned', []);
+      return (!k.hasAny(['fx']) || wearOk(own, d.fx)) && (!k.hasAny(['deco']) || wearOk(own, d.deco))
+        && (!k.hasAny(['plate']) || wearOk(own, d.plate)) && (!k.hasAny(['nfx']) || wearOk(own, d.nfx))
+        && (!k.hasAny(['theme']) || wearOk(own, d.theme)) && (!k.hasAny(['buddy']) || wearOk(own, d.buddy));
+    }
     // the tier tag on your profile must match your plan; premium-only profile options need a plan
     function tierOk(d) {
       let s = existsAfter(subPath(uid())) ? getAfter(subPath(uid())).data : {};
@@ -126,27 +150,34 @@ service cloud.firestore {
         && existsAfter(/databases/$(database)/documents/pcodes/$(c)/used/$(uid()))
         && get(pcodePath(c)).data.get('glow', 0) > 0 && nc == oc + get(pcodePath(c)).data.glow;
     }
-    // Glow can only change through the daily reward or a purchase at the listed price
+    // Glow can only change through the daily reward, a payout or a purchase at the listed price.
+    // Purchases are dispatched on lastBuy's prefix, so each one only runs the checks it needs
+    // (cheap enough to stay far below Firestore's 1000-expression limit).
+    function buyOk(n, oc, nc, no, oo) {
+      let id = n.get('lastBuy', '');
+      return no.hasAll(oo) && (
+        id.matches('^bundle_[a-z]+$') ? bundleOk(n, oc, nc, no, oo)
+        : no.size() != oo.size() + 1 ? false
+        : id.matches('^p_.*') ? gameBuyOk(n, oc, nc, no, oo)
+        : id.matches('^c_.*') ? (creatorBuyOk(n, oc, nc, no, oo) || (nc == oc && ownItemOk(n, no, oo)))
+        : catalogBuyOk(n, oc, nc, no, oo));
+    }
     function economyOk(o, n) {
       let oc = o.get('coins', 0); let nc = n.get('coins', 0);
       let oo = o.get('owned', []); let no = n.get('owned', []);
       let ol = o.get('lastClaim', null); let nl = n.get('lastClaim', null);
       return (nc == oc && no == oo && nl == ol)
-        || (no == oo && nl == request.time
+        || (no != oo && nl == ol && buyOk(n, oc, nc, no, oo))
+        || (no == oo && nl != ol && nl == request.time
             && ((ol == null && bonusOk(oc, nc, 500))
              || (ol != null && request.time > ol + duration.value(20, 'h') && bonusOk(oc, nc, 150))))
-        || (no == oo && nl == ol && premiumGlowOk(o, n, oc, nc))
-        || (no == oo && nl == ol && n.get('lastDaily', '') != o.get('lastDaily', '') && dailyOk(n, oc, nc))
-        || (nl == ol && no.hasAll(oo) && n.get('lastBuy', '').matches('^bundle_[a-z]+$') && bundleOk(n, oc, nc, no, oo))
-        || (nl == ol && no.size() == oo.size() + 1 && no.hasAll(oo) && catalogBuyOk(n, oc, nc, no, oo))
-        || (no == oo && nl == ol && earnOk(o, n, oc, nc))
-        || (no == oo && nl == ol && redeemOk(o, n, oc, nc))
-        || (no == oo && nl == ol && projEarnOk(o, n, oc, nc))
-        || (no == oo && nl == ol && itemEarnOk(o, n, oc, nc))
-        || (nl == ol && no.size() == oo.size() + 1 && no.hasAll(oo) && creatorBuyOk(n, oc, nc, no, oo))
-        || (nl == ol && no.size() == oo.size() + 1 && no.hasAll(oo) && gameBuyOk(n, oc, nc, no, oo))
-        || (nl == ol && nc == oc && no.size() == oo.size() + 1 && no.hasAll(oo) && ownItemOk(n, no, oo));
-
+        || (no == oo && nl == ol && nc > oc && (
+             (n.get('lastPCode', '') != o.get('lastPCode', '') && premiumGlowOk(o, n, oc, nc))
+          || (n.get('lastDaily', '') != o.get('lastDaily', '') && dailyOk(n, oc, nc))
+          || (n.get('lastCode', '') != o.get('lastCode', '') && redeemOk(o, n, oc, nc))
+          || (n.get('lastEarn', '') != '' && earnOk(o, n, oc, nc))
+          || (n.get('lastProj', '') != '' && projEarnOk(o, n, oc, nc))
+          || (n.get('lastItem', '') != '' && itemEarnOk(o, n, oc, nc))));
     }
 
     // Collecting Glow from a post: 10 per new paid-out view, 50 per new paid-out comment,
@@ -218,8 +249,10 @@ service cloud.firestore {
       allow create: if active() && uid() == userId && profileOk(request.resource.data)
         && request.resource.data.get('coins', 0) == 0 && request.resource.data.get('owned', []).size() == 0
         && !('lastClaim' in request.resource.data) && equipOk(request.resource.data) && !('stickers' in request.resource.data);
-      allow update: if signedIn() && uid() == userId && profileOk(request.resource.data)
-        && economyOk(resource.data, request.resource.data) && equipOk(request.resource.data) && tierOk(request.resource.data)
+      allow update: if signedIn() && uid() == userId && economyOk(resource.data, request.resource.data)
+        && profileChangeOk(request.resource.data, request.resource.data.diff(resource.data).affectedKeys())
+        && equipChangeOk(request.resource.data, request.resource.data.diff(resource.data).affectedKeys())
+        && tierChangeOk(request.resource.data, request.resource.data.diff(resource.data).affectedKeys())
         && stickersOk(resource.data, request.resource.data);
       // admin: gift Glow to anyone (including themselves)
       allow update: if isOwner() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['coins', 'gift'])
@@ -558,7 +591,7 @@ service cloud.firestore {
 
     // lets Lumen check that these rules are the ones published (js/cloud.js RULES_V must match; bump both together)
     match /rulesCheck/{v} {
-      allow get: if signedIn() && v == '2026-11-20a';
+      allow get: if signedIn() && v == '2026-12-05a';
     }
 
     match /server/{doc} {

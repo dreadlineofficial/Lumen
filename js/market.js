@@ -73,7 +73,8 @@ function use(it){if(it.deliver==='file')return download(it);if(it.type==='game')
 const useLabel=it=>it.deliver==='file'?'⬇ Download':it.type==='game'?'▶ Play now':'↗ Open link';
 
 /* ---------- buying: one product per write, checked by firestore.rules (gameBuyOk / catalogBuyOk) ---------- */
-async function buyOne(it,st){const {F,D,db}=C();const c=cost(it);if(st.coins<c)throw new Error(`not enough Glow for ${it.title}`);
+async function freshSt(){const {F,D}=C();try{const s=await F.getDoc(D('users',me()));if(s.exists())return{coins:+s.data().coins||0,owned:[...(s.data().owned||[])]}}catch{}return{coins:coins(),owned:[...ownedKeys()]}}
+async function buyOne(it,st){const {F,D,db}=C();const c=cost(it);if(st.owned.includes(it.key))return;if(st.coins<c)throw new Error(`not enough Glow for ${it.title}`);
   const owned=[...st.owned,it.key],b=F.writeBatch(db);
   b.update(D('users',me()),{coins:st.coins-c,owned,lastBuy:it.key});
   if(!it.builtin)b.update(D('projects',it.id),{sales:F.increment(1),sold:F.increment(+it.cut||0),lastBuyer:me()});
@@ -83,12 +84,12 @@ async function buyNow(key){const it=byKey(key);if(!it)return toast('That isn’t
   if(has(it))return toast('You already own '+it.title);if(it.uid===me())return toast('This is yours');if(busy)return;
   const c=cost(it);if(coins()<c)return toast(`You need ✦ ${fmtN(c)} Glow (you have ${fmtN(coins())}). Claim free Glow every day at the top of the Store.`);
   if(c>0&&!confirm(`Buy ${it.title} for ✦ ${fmtN(c)}${c<it.price?' (Lite 10% off)':''}? You'll have ✦ ${fmtN(coins()-c)} left. It's yours forever.`))return;
-  busy=true;try{await buyOne(it,{coins:coins(),owned:[...ownedKeys()]});cart=cart.filter(k=>k!==key);store('lumen.cart',cart);thanks([it])}catch(e){if(e.code==='permission-denied')C().diagnose?.('Buy '+it.title);else toast('Couldn’t buy it: '+e.message)}busy=false;render()}
+  busy=true;try{await buyOne(it,await freshSt());cart=cart.filter(k=>k!==key);store('lumen.cart',cart);thanks([it])}catch(e){if(e.code==='permission-denied')C().diagnose?.('Buy '+it.title);else toast('Couldn’t buy it: '+e.message)}busy=false;render()}
 async function checkout(){if(!me())return toast('Sign in first');if(busy)return;const items=cart.map(byKey).filter(it=>it&&!has(it)&&it.uid!==me());
   if(!items.length){cart=[];store('lumen.cart',cart);return render()}
   const total=items.reduce((a,it)=>a+cost(it),0);if(total>coins())return toast(`Your cart costs ✦ ${fmtN(total)} but you have ✦ ${fmtN(coins())}. Remove something or claim more Glow.`);
   if(!confirm(`Place your order: ${items.length} item${items.length===1?'':'s'} for ${total?'✦ '+fmtN(total):'free'}?`))return;
-  busy=true;const st={coins:coins(),owned:[...ownedKeys()]},done=[];
+  busy=true;const st=await freshSt(),done=[];
   for(const it of items){try{await buyOne(it,st);done.push(it)}catch(e){if(e.code==='permission-denied')C().diagnose?.('Checkout');else toast(`Stopped at ${it.title}: ${e.message}`);break}}
   cart=cart.filter(k=>!done.some(d=>d.key===k));store('lumen.cart',cart);busy=false;closeCart();if(done.length)thanks(done);render()}
 function thanks(list){const el=document.createElement('div');el.className='mk-thanks';const spent=list.reduce((a,it)=>a+cost(it),0);

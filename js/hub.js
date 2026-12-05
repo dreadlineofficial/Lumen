@@ -7,7 +7,8 @@ const L=window.Lumen,{esc,toast,safeImg}=L;
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const BUILTINS=[{key:'b_nightbound',title:'Nightbound',type:'game',desc:'1v4 asymmetric horror · online multiplayer',url:()=>L.cfg.nbUrl,art:'radial-gradient(circle at 30% 20%,#5a1020,#1a0608 60%,#06070b)'},
   {key:'b_fixinggood',title:'Fixing Good',type:'game',price:800,desc:'Desert crime action · story mode',url:()=>'games/fixing-good.html',image:'games/fixing-good-poster.webp'},
-  {key:'b_lumisleap',title:"Lumi's Leap",type:'game',desc:'2D platformer · six worlds',url:()=>'games/lumis-leap.html',image:'games/lumis-leap-poster.webp'}];
+  {key:'b_lumisleap',title:"Lumi's Leap",type:'game',desc:'2D platformer · six worlds',url:()=>'games/lumis-leap.html',image:'games/lumis-leap-poster.webp'},
+  {key:'b_chess',title:'Chess',type:'game',desc:'Six bots, from beginner to the insanely strong Mastermind',url:()=>'games/chess.html',image:'games/chess-poster.webp'}];
 let me=null,hubCfg={},live=[],plays={},trend={},myItems=[],allItems=[],myApp=null,myProjects=[],allApps=[],allProjects=[],unsubs=[];
 const C=()=>L.cloud;
 // Fixing Good moved from a built-in game (plays under "b_fixinggood") to a Store product: its counts carry over
@@ -497,7 +498,7 @@ function renderGameHub(){const box=$('#ghBox');if(!box)return;
   const filt={creators:g=>g.key.startsWith('p_'),lumen:g=>g.key.startsWith('b_')}[ghFilter]||(()=>true);
   const list=lib.filter(match).filter(filt).sort(sorts[ghFilter]||sorts.all);
   $$('#ghChips button').forEach(b=>b.classList.toggle('on',b.dataset.f===ghFilter));
-  box.innerHTML=`<div class="gh-bar"><a href="#" class="gh-store" data-store>🛍 Find more games in the Store</a><button class="btn-acc" data-gtab="create">🛠 Creator Dashboard</button></div>`+`<h2 class="hsec">${q?`In your library: “${esc(ghQ)}”`:{all:'🎮 Your library',top:'🔥 Most played',new:'✨ Recently added',az:'🔤 A to Z',creators:'🛠 From Lumen creators',lumen:'⭐ By Lumen'}[ghFilter]} <em class="count">${list.length}</em></h2>`+
+  box.innerHTML=`<div class="gh-bar"><a href="#" class="gh-store" data-store>🛍 Find more games in the Store →</a></div>`+`<h2 class="hsec">${q?`In your library: “${esc(ghQ)}”`:{all:'🎮 Your library',top:'🔥 Most played',new:'✨ Recently added',az:'🔤 A to Z',creators:'🛠 From Lumen creators',lumen:'⭐ By Lumen'}[ghFilter]} <em class="count">${list.length}</em></h2>`+
     (list.length?`<div class="hgrid">${list.map(g=>card(g)).join('')}</div>`:`<p class="muted">${q?'No games in your library match that.':'No games here yet.'} Find more in the <a href="#" data-store>Store</a>.</p>`)+
     (!me?'<div class="banner" style="margin-top:16px">Sign in (bottom-left) to buy games and keep them in your library.</div>':'');
   bindOpen(box);fillCreators(box);box.querySelectorAll('[data-store]').forEach(b=>b.onclick=e=>{e.preventDefault();L.market?L.market.show('game'):L.go('shop')});

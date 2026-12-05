@@ -30,7 +30,7 @@ function buttonHTML(it,s=state(it),big){const c=big?' big':'';
   if(s.prem)return`<button class="btn-gold${c}" data-gotab="premium">Get ${TIER_NAME[s.prem]}</button>`;
   if(s.mine)return`<button class="btn-acc${c}" data-ownequip="${it.id}">Equip (free)</button>`;
   if(s.locked)return`<button class="btn-gold${c}" data-gotab="premium">💎 Lite only</button>`;
-  const ok=coins()>=s.cost;return`<button class="${ok?'btn-acc':''}${c}" data-buy="${it.id}" ${ok?'':'disabled'}>${ok?'Buy':'Need ✦ '+fmt(s.cost-coins())}</button>`}
+  const ok=coins()>=s.cost;return`<button class="${ok?'btn-acc':''}${c}" data-buy="${it.id}" ${ok&&!busy?'':'disabled'}>${busy&&ok?'Working…':ok?'Buy':'Need ✦ '+fmt(s.cost-coins())}</button>`}
 
 /* ---------- previews on your own profile ---------- */
 // your own look, minus your buddy (buddies only show up when you're looking at a buddy)
@@ -222,16 +222,24 @@ L.shopItem=getItem;L.shopStickers=()=>citems.filter(i=>i.type==='sticker');
 /* ---------- buying ---------- */
 async function upd(data){const {F,D,me}=L.cloud;await F.updateDoc(D('users',me().uid),data)}
 async function claim(){if(busy||!prof)return;busy=true;const bonus=P().bonus(prof.lastClaim?150:500);
-  try{await upd({coins:coins()+bonus,lastClaim:L.cloud.F.serverTimestamp()});toast(`+${bonus} ✦ Glow${P().lite()?' (Lite +5%)':''}`)}catch(e){toast('Couldn’t claim: '+(e.code==='permission-denied'?'not ready yet':e.message))}busy=false}
+  try{const st=await fresh();await upd({coins:st.coins+bonus,lastClaim:L.cloud.F.serverTimestamp()});toast(`+${bonus} ✦ Glow${P().lite()?' (Lite +5%)':''}`)}catch(e){toast('Couldn’t claim: '+(e.code==='permission-denied'?'not ready yet':e.message))}busy=false}
+// purchases are worked out from a fresh copy of your account (not the on-screen one), so a balance that changed
+// on another device or a gift that just arrived can't make Firebase refuse the purchase
+async function fresh(){const {F,D,me}=L.cloud;try{const s=await F.getDoc(D('users',me().uid));if(s.exists())return{coins:+s.data().coins||0,owned:s.data().owned||[]}}catch{}return{coins:coins(),owned:owned()}}
+function failed(e,what){if(e?.code==='permission-denied'&&L.cloud.diagnose)L.cloud.diagnose(what);else toast('Purchase failed: '+(e?.message||e))}
 async function buy(id){const it=getItem(id);if(busy||!prof||!it)return;const cost=P().price(it.price);if(coins()<cost)return toast('Not enough Glow');
   if((it.type==='buddy'||it.type==='sticker')&&!P().lite())return go('premium');
-  if(!confirm(`Buy ${it.name} for ✦ ${fmt(cost)}${cost<it.price?' (Lite 10% off)':''}?`))return;busy=true;
-  if(L.cos.CID.test(id)){const {F,D,db,me}=L.cloud;const b=F.writeBatch(db);b.update(D('users',me().uid),{coins:coins()-cost,owned:[...owned(),id],lastBuy:id});b.update(D('shopItems',id),{sales:F.increment(1),earned:F.increment(it.cut),lastBuyer:me().uid});
-    try{await b.commit();toast(`${it.name} unlocked!`);if(it.type==='sticker')setTimeout(()=>L.placeSticker?.(id),400);else await equip(id,true,true)}catch(e){toast('Purchase failed: '+(e.code==='permission-denied'?'this item isn’t for sale right now':e.message))}busy=false;return}
-  try{await upd({coins:coins()-cost,owned:[...owned(),id],lastBuy:id});toast(`${it.name} unlocked!`);await equip(id,true,true)}catch(e){toast('Purchase failed: '+(e.code==='permission-denied'?'re-publish the latest rules, or check your plan':e.message))}busy=false}
+  if(!confirm(`Buy ${it.name} for ✦ ${fmt(cost)}${cost<it.price?' (Lite 10% off)':''}?`))return;busy=true;render();
+  try{const st=await fresh();if(st.owned.includes(id)){toast('You already own '+it.name);return}if(st.coins<cost){toast('Not enough Glow');return}
+    const {F,D,db,me}=L.cloud,b=F.writeBatch(db);b.update(D('users',me().uid),{coins:st.coins-cost,owned:[...st.owned,id],lastBuy:id});
+    if(L.cos.CID.test(id))b.update(D('shopItems',id),{sales:F.increment(1),earned:F.increment(it.cut),lastBuyer:me().uid});
+    await b.commit();toast(`${it.name} unlocked!`);if(it.type==='sticker')setTimeout(()=>L.placeSticker?.(id),400);else await equip(id,true,true)}
+  catch(e){failed(e,'Buy '+it.name)}finally{busy=false;render()}}
 async function buyBundle(bid){const b=BUN().find(x=>x.id===bid);if(!b||busy||!prof)return;const cost=P().price(b.price);if(coins()<cost)return toast('Not enough Glow');
-  if(!confirm(`Buy the ${b.name} bundle (${b.items.length} items) for ✦ ${fmt(cost)}?`))return;busy=true;
-  try{await upd({coins:coins()-cost,owned:[...new Set([...owned(),...b.items])],lastBuy:bid});toast(`${b.emoji} ${b.name} unlocked!`);await wearBundle(bid,true)}catch(e){toast('Purchase failed: '+(e.code==='permission-denied'?'re-publish the latest rules':e.message))}busy=false}
+  if(!confirm(`Buy the ${b.name} bundle (${b.items.length} items) for ✦ ${fmt(cost)}?`))return;busy=true;render();
+  try{const st=await fresh();if(st.coins<cost){toast('Not enough Glow');return}
+    await upd({coins:st.coins-cost,owned:[...new Set([...st.owned,...b.items])],lastBuy:bid});toast(`${b.emoji} ${b.name} unlocked!`);await wearBundle(bid,true)}
+  catch(e){failed(e,'Buy '+b.name)}finally{busy=false;render()}}
 async function wearBundle(bid,quiet){const b=BUN().find(x=>x.id===bid);if(!b)return;const d={};for(const i of b.items){const it=L.cos.byId[i];if(it&&!d[SLOT[it.type]])d[SLOT[it.type]]=i}
   try{await upd(d);if(d.theme){L.cfg.theme=d.theme;L.save();L.cos.applyTheme(d.theme)}toast(quiet?'Wearing the whole look ✨':`${b.name} look on`)}catch(e){toast('Couldn’t equip: '+e.message)}}
 async function equip(id,on,quiet){const it=getItem(id);if(!it)return;const slot=SLOT[it.type];
