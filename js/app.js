@@ -297,7 +297,7 @@ function guideKeys(){$$('.k-study').forEach(k=>k.textContent=cfg.studyKey);$$('.
 
 /* ---------- What's New (shown when you come back from study mode or a cover page) ---------- */
 const NEWS={id:'2026-12-05b',items:[
-  ['♟️','Chess is here','Play six bots, from Pip (just learned the rules) to Raghuvir, who runs Stockfish at full strength. Nobody beats Raghuvir. Find it in Games.','games'],
+  ['♟️','Chess is here','Play six bots, from Pip (just learned the rules) to Raghuvir, who has never lost. Nobody beats Raghuvir. Find it in Games.','games'],
   ['🛠','Buying fixed, and a faster Lumen','Purchases no longer fail because of an old setting on your account, the Store matches the rest of Lumen, and scrolling is much smoother.','shop'],
   ['🛍','The new Lumen Store','Games, ebooks, documents and more from Lumen creators, with a cart, wishlist and reviews. Creators can sell their own things too.','shop'],
   ['🔥','Fixing Good','The desert crime story everyone’s talking about. Find it in the Store.','shop'],

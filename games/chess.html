@@ -172,7 +172,7 @@ const BOTS=[
   {lv:3,name:'Sage',title:'Club player · ≈1200',emoji:'🦉',g:['#86efac','#16a34a'],blurb:'Sees simple tactics and punishes careless moves.'},
   {lv:4,name:'Orion',title:'Strong · ≈1600',emoji:'🐺',g:['#a5b4fc','#4f46e5'],blurb:'Knows real openings and calculates several moves deep.'},
   {lv:5,name:'Vega',title:'Expert · ≈2000',emoji:'🐉',g:['#f0abfc','#c026d3'],blurb:'Tournament strength. One slip and the game is gone.'},
-  {lv:7,name:'Raghuvir',title:'Impossible · ≈3000+',emoji:'👑',g:['#fde68a','#ef4444'],boss:true,blurb:'Runs Stockfish, one of the strongest chess engines ever built, at full strength. No randomness, no handicaps, no mercy. World champions lose to engines like this. Good luck.'}];
+  {lv:7,name:'Raghuvir',title:'Impossible · ≈3000+',emoji:'👑',g:['#fde68a','#ef4444'],boss:true,blurb:'A chess supercomputer that sees deeper than any human ever could. No randomness, no handicaps, no mercy. He has never lost. Good luck.'}];
 /* Mastermind (lv 6) was retired; Raghuvir replaced him. Old games and picks move over to Raghuvir. */
 const RETIRED={6:7};
 const store={get:(k,d)=>{try{return JSON.parse(localStorage.getItem('lumen.chess.'+k))??d}catch{return d}},set:(k,v)=>{try{localStorage.setItem('lumen.chess.'+k,JSON.stringify(v))}catch{}}};
@@ -297,11 +297,11 @@ let W=null;const newWorker=()=>{try{W?.terminate();W=new Worker('chess-engine.js
 function cancelBot(){reqId++;clearTimeout(watchdog);SF.cancel();if(busy){busy=false;newWorker()}}
 let watchdog=0;
 
-/* Raghuvir's brain: Stockfish 19 (lite NNUE, WebAssembly) at full strength. It is never weakened:
+/* Raghuvir's brain (see raghuvir/README.md) at full strength. It is never weakened:
    no Skill Level, no UCI_LimitStrength, no randomness. It also thinks on your time (pondering).
    If it can't load, Raghuvir falls back to Lumen's own engine at full depth. */
 const SF={w:null,state:'off',running:null,want:null,stopping:0,noStop:false,
-  init(){if(this.state!=='off')return;let w;try{w=new Worker('stockfish/stockfish-19-lite-single.js?v=19.0.1')}catch{this.state='dead';return}
+  init(){if(this.state!=='off')return;let w;try{w=new Worker('raghuvir/raghuvir.js?v=1')}catch{this.state='dead';return}
     this.w=w;this.state='loading';
     const fail=()=>{if(this.w!==w)return;const r=[this.running,this.want];this.kill();this.state='dead';for(const x of r)if(x&&!x.dead)x.fail?.()};
     this.loadTo=setTimeout(fail,25000);
