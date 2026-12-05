@@ -126,7 +126,7 @@ button:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(167,139,250,.6)}
 </head>
 <body>
 <section id="lobby">
-  <div class="lh"><div><h1>Chess<span class="serif">.</span></h1><p>Six bots, from someone who just learned the rules to <b>Mastermind</b>, who thinks fifteen moves ahead. Pick an opponent and a side.</p></div>
+  <div class="lh"><div><h1>Chess<span class="serif">.</span></h1><p>Six bots, from someone who just learned the rules to <b>Raghuvir</b>, who plays like a supercomputer, because he is one. Pick an opponent and a side.</p></div>
     <div class="record" id="record"></div></div>
   <div id="resume" hidden><span id="resumeTxt"></span><button id="resumeNo">Discard</button><button class="primary" id="resumeBtn">Continue</button></div>
   <div class="sec">Choose your opponent</div>
@@ -160,7 +160,7 @@ button:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(167,139,250,.6)}
 <div class="modal" id="promoM" hidden><div class="mbox"><h2>Promote to</h2><p>Pick a piece</p><div class="promo-row" id="promoRow"></div></div></div>
 <div class="modal" id="overM" hidden><div class="mbox" id="overBox"></div></div>
 
-<script src="chess-engine.js?v=1"></script>
+<script src="chess-engine.js?v=2"></script>
 <script>
 'use strict';
 const E=ChessEngine(16);
@@ -172,9 +172,11 @@ const BOTS=[
   {lv:3,name:'Sage',title:'Club player · ≈1200',emoji:'🦉',g:['#86efac','#16a34a'],blurb:'Sees simple tactics and punishes careless moves.'},
   {lv:4,name:'Orion',title:'Strong · ≈1600',emoji:'🐺',g:['#a5b4fc','#4f46e5'],blurb:'Knows real openings and calculates several moves deep.'},
   {lv:5,name:'Vega',title:'Expert · ≈2000',emoji:'🐉',g:['#f0abfc','#c026d3'],blurb:'Tournament strength. One slip and the game is gone.'},
-  {lv:6,name:'Mastermind',title:'Insane · ≈2400+',emoji:'🧠',g:['#fde68a','#ef4444'],boss:true,blurb:'Searches millions of positions and 15+ moves ahead on every turn, with no randomness and no mercy. Nobody has beaten Mastermind… yet.'}];
+  {lv:7,name:'Raghuvir',title:'Impossible · ≈3000+',emoji:'👑',g:['#fde68a','#ef4444'],boss:true,blurb:'A chess supercomputer that sees deeper than any human ever could. No randomness, no handicaps, no mercy. He has never lost. Good luck.'}];
+/* Mastermind (lv 6) was retired; Raghuvir replaced him. Old games and picks move over to Raghuvir. */
+const RETIRED={6:7};
 const store={get:(k,d)=>{try{return JSON.parse(localStorage.getItem('lumen.chess.'+k))??d}catch{return d}},set:(k,v)=>{try{localStorage.setItem('lumen.chess.'+k,JSON.stringify(v))}catch{}}};
-let prefs=store.get('prefs',{bot:2,color:'w',theme:'lumen',sound:true});
+let prefs=store.get('prefs',{bot:2,color:'w',theme:'lumen',sound:true});if(RETIRED[prefs.bot])prefs.bot=RETIRED[prefs.bot];
 let stats=store.get('stats',{});
 let G=null; // the game: {lv, you:'w'|'b', moves:[uci], sans:[], over:null|{r,why}, assisted}
 let flipped=false,selected=-1,legalNow=[],reqId=0,hintSq=[],busy=false;
@@ -196,22 +198,23 @@ let AC=null;function tone(f,d,type,vol,delay=0){if(!prefs.sound)return;try{AC=AC
 const sfx={move:()=>tone(520,.07,'triangle',.18),cap:()=>{tone(260,.12,'square',.08);tone(180,.1,'triangle',.18)},check:()=>{tone(740,.09,'sine',.16);tone(990,.12,'sine',.14,.08)},end:w=>{[523,659,784,1047].forEach((f,i)=>tone(w?f:f/1.5,.25,'sine',.14,i*.12))}};
 
 /* ---------- lobby ---------- */
-const botOf=lv=>BOTS.find(b=>b.lv===lv);
+const botOf=lv=>BOTS.find(b=>b.lv===(RETIRED[lv]||lv))||BOTS[0];
+const loadGame=()=>{const g=store.get('game',null);if(g&&RETIRED[g.lv])g.lv=RETIRED[g.lv];return g};
 const avHTML=b=>`<span class="av" style="--g1:${b.g[0]};--g2:${b.g[1]}">${b.emoji}</span>`;
-function lobby(){$('#game').hidden=true;$('#lobby').hidden=false;document.title='Chess · Lumen';
+function lobby(){cancelBot();if(prefs.bot===7&&SF.state==='off')setTimeout(()=>SF.init(),300);$('#game').hidden=true;$('#lobby').hidden=false;document.title='Chess · Lumen';
   $('#bots').innerHTML=BOTS.slice().sort((a,b)=>(a.boss?1:0)-(b.boss?1:0)).map(b=>{const s=stats[b.lv]||{w:0,d:0,l:0};
     return`<button class="bot${b.boss?' boss':''}${prefs.bot===b.lv?' on':''}" data-lv="${b.lv}">${avHTML(b)}<span><b>${b.name}</b><span class="t">${b.title}</span><p>${b.blurb}</p></span><span class="rec${s.w?' won':''}">${s.w?'✓ Beaten · ':''}${s.w}W ${s.d}D ${s.l}L</span></button>`}).join('');
   document.querySelectorAll('#colorSeg button').forEach(x=>x.classList.toggle('on',x.dataset.c===prefs.color));
   document.querySelectorAll('#themeSeg button').forEach(x=>x.classList.toggle('on',x.dataset.t===prefs.theme));
   const tot=Object.values(stats).reduce((a,s)=>({w:a.w+s.w,d:a.d+s.d,l:a.l+s.l}),{w:0,d:0,l:0});
   $('#record').innerHTML=tot.w+tot.d+tot.l?`<b>${tot.w} – ${tot.d} – ${tot.l}</b>wins · draws · losses`:'';
-  const saved=store.get('game',null);
+  const saved=loadGame();
   if(saved&&!saved.over&&saved.moves.length){$('#resume').hidden=false;$('#resumeTxt').innerHTML=`You have a game in progress against <b>${botOf(saved.lv).name}</b> (move ${Math.floor(saved.moves.length/2)+1}).`}else $('#resume').hidden=true}
 $('#bots').onclick=e=>{const b=e.target.closest('[data-lv]');if(!b)return;prefs.bot=+b.dataset.lv;store.set('prefs',prefs);lobby();if(e.detail===2)start()};
 $('#colorSeg').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;prefs.color=b.dataset.c;store.set('prefs',prefs);lobby()};
 $('#themeSeg').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;prefs.theme=b.dataset.t;store.set('prefs',prefs);applyTheme();lobby()};
 $('#playBtn').onclick=()=>start();
-$('#resumeBtn').onclick=()=>{G=store.get('game',null);if(G)enterGame()};
+$('#resumeBtn').onclick=()=>{G=loadGame();if(G)enterGame()};
 $('#resumeNo').onclick=()=>{store.set('game',null);lobby()};
 function applyTheme(){document.body.className='th-'+prefs.theme}
 
@@ -262,7 +265,7 @@ function movesHTML(){if(!G.sans.length)return'<span class="empty">No moves yet. 
   for(let i=0;i<G.sans.length;i+=2)h+=`<span class="n">${i/2+1}.</span><span class="${i===G.sans.length-1?'cur':''}">${G.sans[i]}</span><span class="${i+1===G.sans.length-1?'cur':''}">${G.sans[i+1]||''}</span>`;return h}
 function update(){legalNow=G.over?[]:E.legal();highlight();players();$('#moves').innerHTML=movesHTML();const mw=$('.mv-wrap');mw.scrollTop=mw.scrollHeight;
   const b=botOf(G.lv),myTurn=turn()===G.you;
-  $('#status').innerHTML=G.over?`<span>🏁</span><span>${G.over.title}<small>${G.over.why}</small></span>`:myTurn?`<span>🎯</span><span>Your move${E.inCheck()?' (you\'re in check!)':''}<small>Drag a piece, or tap it and then a square</small></span>`:`<span>${b.emoji}</span><span>${b.name} is thinking<small>${b.boss?'Calculating deep lines…':'Hang on…'}</small></span>`;
+  $('#status').innerHTML=G.over?`<span>🏁</span><span>${G.over.title}<small>${G.over.why}</small></span>`:myTurn?`<span>🎯</span><span>Your move${E.inCheck()?' (you\'re in check!)':''}<small>Drag a piece, or tap it and then a square</small></span>`:`<span>${b.emoji}</span><span>${b.name} is thinking<small>${b.boss?'Seeing further than you can…':'Hang on…'}</small></span>`;
   $('#assist').hidden=!G.assisted||!!G.over;
   $('#undoBtn').disabled=!G.moves.length;$('#hintBtn').disabled=!!G.over||!myTurn;$('#resignBtn').disabled=!!G.over;
   $('#soundBtn').textContent=prefs.sound?'🔊 Sound on':'🔇 Sound off'}
@@ -283,21 +286,67 @@ function finish(r,why){const b=botOf(G.lv);G.over={r,why,title:r==='w'?'You won!
   cancelBot();$('#think').textContent='';sfx.end(r==='w');setTimeout(()=>showOver(r,why,counts),500)}
 function showOver(r,why,counts){const b=botOf(G.lv),boss=b.boss&&r==='w'&&counts;
   $('#overBox').className='mbox'+(boss?' boss':r==='w'?' win':'');
-  $('#overBox').innerHTML=`<div class="big">${boss?'👑':r==='w'?'🏆':r==='d'?'🤝':b.emoji}</div><h2>${boss?'You beat Mastermind!':r==='w'?'You won!':r==='d'?'Draw':`${b.name} wins`}</h2>
-    <p>${why}${r==='w'&&!counts?' · with takebacks or hints, so it doesn\'t count. Try it clean!':boss?'. That is genuinely remarkable.':r==='l'&&b.boss?'. Mastermind remains undefeated.':''}</p>
+  $('#overBox').innerHTML=`<div class="big">${boss?'👑':r==='w'?'🏆':r==='d'?'🤝':b.emoji}</div><h2>${boss?'You beat Raghuvir!':r==='w'?'You won!':r==='d'?'Draw':`${b.name} wins`}</h2>
+    <p>${why}${r==='w'&&!counts?' · with takebacks or hints, so it doesn\'t count. Try it clean!':boss?'. Almost nobody on Earth can do that. Screenshot it.':r==='l'&&b.boss?'. Raghuvir remains undefeated.':r==='d'&&b.boss?'. A draw against Raghuvir is a huge result.':''}</p>
     <div class="btns"><button id="ovReview">See the board</button><button id="ovNew">Other opponent</button><button class="primary" id="ovAgain">Rematch</button></div>`;
   $('#overM').hidden=false;$('#ovReview').onclick=()=>{$('#overM').hidden=true};$('#ovNew').onclick=()=>{$('#overM').hidden=true;lobby()};
   $('#ovAgain').onclick=()=>{$('#overM').hidden=true;prefs.bot=G.lv;start()}}
 
-/* ---------- the bot (runs in a worker so the page never freezes) ---------- */
-let W=null;const newWorker=()=>{try{W?.terminate();W=new Worker('chess-engine.js?v=1')}catch{W=null}};newWorker();
-function cancelBot(){reqId++;if(busy){busy=false;newWorker()}}
-function botMove(){const id=++reqId;busy=true;update();const t0=Date.now();
-  const done=d=>{busy=false;if(id!==reqId||!G||G.over)return;const m=d.move&&E.fromUci(d.move);if(!m){const L=E.legal();if(L.length)doMove(L[0]);return}doMove(m)};
-  if(!W){setTimeout(()=>{const lv=G.lv;const r=E.think({time:[0,100,200,300,800,2000,5000][lv],depth:[0,1,2,3,5,9,64][lv]});done({move:E.uci(r.move)})},50);return}
-  W.onmessage=e=>{const d=e.data;if(d.id!==reqId)return;if(d.info){if(botOf(G.lv).lv>=4)$('#think').textContent=`Looking ${d.info.depth} move${d.info.depth===1?'':'s'} ahead · ${fmtN(d.info.nodes)} positions`;return}
-    $('#think').textContent=d.book?'Playing from its opening book':d.depth?`Looked ${d.depth} move${d.depth===1?'':'s'} ahead${d.nodes?` · ${fmtN(d.nodes)} positions`:''}`:'';done(d)};
-  W.postMessage({id,cmd:'move',moves:G.moves,level:G.lv})}
+/* ---------- the bots (run in workers so the page never freezes) ---------- */
+let W=null;const newWorker=()=>{try{W?.terminate();W=new Worker('chess-engine.js?v=2')}catch{W=null}};newWorker();
+function cancelBot(){reqId++;clearTimeout(watchdog);SF.cancel();if(busy){busy=false;newWorker()}}
+let watchdog=0;
+
+/* Raghuvir's brain (see raghuvir/README.md) at full strength. It is never weakened:
+   no Skill Level, no UCI_LimitStrength, no randomness. It also thinks on your time (pondering).
+   If it can't load, Raghuvir falls back to Lumen's own engine at full depth. */
+const SF={w:null,state:'off',running:null,want:null,stopping:0,noStop:false,
+  init(){if(this.state!=='off')return;let w;try{w=new Worker('raghuvir/raghuvir.js?v=1')}catch{this.state='dead';return}
+    this.w=w;this.state='loading';
+    const fail=()=>{if(this.w!==w)return;const r=[this.running,this.want];this.kill();this.state='dead';for(const x of r)if(x&&!x.dead)x.fail?.()};
+    this.loadTo=setTimeout(fail,25000);
+    w.onerror=e=>{e.preventDefault?.();fail()};
+    w.onmessage=e=>{if(this.w!==w||typeof e.data!=='string')return;const l=e.data;
+      if(l==='uciok'){w.postMessage('setoption name Hash value 64');w.postMessage('isready')}
+      else if(l==='readyok'&&this.state==='loading'){clearTimeout(this.loadTo);this.state='ready';this.pump()}
+      else if(l.startsWith('info ')&&l.includes(' depth ')){const r=this.running;if(r&&!r.dead)r.info?.(l)}
+      else if(l.startsWith('bestmove')){clearTimeout(this.stopping);this.stopping=0;const r=this.running,t=l.split(/\s+/);this.running=null;
+        if(r&&!r.dead)r.done(t[1],t[3]);this.pump()}};
+    w.postMessage('uci')},
+  kill(){clearTimeout(this.loadTo);clearTimeout(this.stopping);this.stopping=0;try{this.w?.terminate()}catch{}this.w=null;this.state='off';this.running=null;this.want=null},
+  /* one search at a time; a new request first stops whatever is running (a ponder, or a stale search) */
+  request(r){this.want=r;this.init();if(this.state==='dead'){this.want=null;r.fail?.();return}
+    if(this.running){this.running.dead=true;this.halt()}else this.pump()},
+  pump(){if(this.state!=='ready'||this.running||!this.want)return;const r=this.running=this.want;this.want=null;
+    if(r.fresh)this.w.postMessage('ucinewgame');
+    this.w.postMessage('position startpos'+(r.moves.length?' moves '+r.moves.join(' '):''));this.w.postMessage('go movetime '+r.ms)},
+  halt(){if(this.stopping||!this.w)return;this.w.postMessage('stop');
+    /* if 'stop' is ignored, restart the engine rather than wait */
+    this.stopping=setTimeout(()=>{this.noStop=true;const want=this.want;this.kill();if(want){this.want=want;this.init()}},1500)},
+  cancel(){this.want=null;if(this.running&&!this.running.dead){this.running.dead=true;this.halt()}}};
+const sfOn=()=>G&&G.lv===7&&SF.state!=='dead';
+function ponder(expect){if(!sfOn()||SF.noStop||!expect||document.hidden||G.over||turn()!==G.you)return;
+  const m=E.fromUci(expect);if(!m)return;SF.request({moves:[...G.moves,expect],ms:45000,ponder:true,done:()=>{},fail:()=>{}})}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&SF.running?.ponder)SF.cancel()});
+
+function botMove(){const id=++reqId;busy=true;update();clearTimeout(watchdog);
+  const done=d=>{if(id!==reqId)return;busy=false;clearTimeout(watchdog);if(!G||G.over)return;const m=d.move&&E.fromUci(d.move);if(!m){const L=E.legal();if(L.length)doMove(L[0]);return}doMove(m);if(d.ponder)ponder(d.ponder)};
+  const own=lv=>{if(!W){setTimeout(()=>{const r=E.think({time:[0,100,200,300,800,2000,5000][lv],depth:[0,1,2,3,5,9,64][lv]});done({move:E.uci(r.move)})},50);return}
+    W.onmessage=e=>{const d=e.data;if(d.id!==id)return;if(d.info){if(lv>=4)$('#think').textContent=`Looking ${d.info.depth} move${d.info.depth===1?'':'s'} ahead · ${fmtN(d.info.nodes)} positions`;return}
+      $('#think').textContent=d.book?'Playing from its opening book':d.depth?`Looked ${d.depth} move${d.depth===1?'':'s'} ahead${d.nodes?` · ${fmtN(d.nodes)} positions`:''}`:'';done(d)};
+    W.postMessage({id,cmd:'move',moves:G.moves,level:lv})};
+  if(!sfOn()){own(Math.min(G.lv,6));return}
+  /* Raghuvir */
+  const n=G.moves.length,ms=n<6?1000:n<14?2200:3200;
+  $('#think').textContent=SF.state==='ready'?'':'Waking up Raghuvir…';
+  let last=null;
+  const backup=()=>{if(id!==reqId)return;SF.kill();SF.state='dead';$('#think').textContent='';own(6)};
+  watchdog=setTimeout(backup,ms+(SF.state==='ready'?12000:40000));
+  SF.request({moves:G.moves.slice(),ms,fresh:n<2,
+    info:l=>{if(id!==reqId)return;const g=k=>{const t=l.split(' '),i=t.indexOf(k);return i<0?null:t[i+1]};const dp=+g('depth'),nd=+g('nodes'),mt=g('mate');if(!dp||!nd)return;
+      last={dp,nd,mt};$('#think').textContent=mt&&+mt>0?`Sees checkmate in ${mt} · ${fmtN(nd)} positions`:`Looking ${dp} moves ahead · ${fmtN(nd)} positions`},
+    done:(mv,pd)=>{if(id!==reqId)return;$('#think').textContent=last?(last.mt&&+last.mt>0?`Sees checkmate in ${last.mt}`:`Looked ${last.dp} moves ahead · ${fmtN(last.nd)} positions`):'';done({move:mv,ponder:pd})},
+    fail:backup})}
 const fmtN=n=>n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e3?Math.round(n/1e3)+'k':n;
 function hint(){if(G.over||turn()!==G.you)return;G.assisted=true;store.set('game',G);toast('Finding a good move…');const id=++reqId;
   const show=d=>{if(id!==reqId)return;const m=d.move&&E.fromUci(d.move);if(!m)return;hintSq=[E.from(m),E.to(m)];update()};
