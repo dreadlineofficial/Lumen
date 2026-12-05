@@ -84,7 +84,7 @@ $('#vCloak').onclick=()=>{if(!view)return;if(view.opts?.html)return toast('Games
 const BUILTIN=[{name:'Nightbound',url:()=>cfg.nbUrl,desc:'1v4 asymmetric horror · online multiplayer',art:'radial-gradient(circle at 30% 20%,#5a1020,#1a0608 60%,#06070b)',fg:'#ff4d6d'},
   {name:'Fixing Good',url:()=>'games/fixing-good.html',desc:'Desert crime action · story mode',art:"url('games/fixing-good-poster.webp') center/cover",fg:'transparent',poster:true},
   {name:"Lumi's Leap",url:()=>'games/lumis-leap.html',desc:'2D platformer · six worlds',art:"url('games/lumis-leap-poster.webp') center/cover",fg:'transparent',poster:true},
-  {name:'Chess',url:()=>'games/chess.html',desc:'Six bots, from beginner to the unbeatable Raghuvir',art:"url('games/chess-poster.webp') center/cover",fg:'transparent',poster:true}];
+  {name:'Chess',url:()=>'games/chess.html',desc:'Seven bots, from beginner to Zenith, and a leaderboard',art:"url('games/chess-poster.webp') center/cover",fg:'transparent',poster:true}];
 // uploaded game files live in IndexedDB (too big for localStorage)
 const gdb=()=>new Promise((ok,no)=>{const r=indexedDB.open('lumen-games',1);r.onupgradeneeded=()=>r.result.createObjectStore('files');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
 async function gfile(op,id,val){const db=await gdb();return new Promise((ok,no)=>{const tx=db.transaction('files',op==='get'?'readonly':'readwrite'),st=tx.objectStore('files');
@@ -296,7 +296,8 @@ document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g
 function guideKeys(){$$('.k-study').forEach(k=>k.textContent=cfg.studyKey);$$('.k-swap').forEach(k=>k.textContent=cfg.swapKey);$$('.k-panic').forEach(k=>k.textContent=cfg.panicKey)}
 
 /* ---------- What's New (shown when you come back from study mode or a cover page) ---------- */
-const NEWS={id:'2026-12-05b',items:[
+const NEWS={id:'2026-12-05c',items:[
+  ['🏆','Chess leaderboard + Zenith','Every win against a chess bot now goes on a leaderboard (games are checked, so no fakes). And meet Zenith, the strongest bot on Lumen: Raghuvir\'s master.','games'],
   ['♟️','Chess is here','Play six bots, from Pip (just learned the rules) to Raghuvir, who has never lost. Nobody beats Raghuvir. Find it in Games.','games'],
   ['🛠','Buying fixed, and a faster Lumen','Purchases no longer fail because of an old setting on your account, the Store matches the rest of Lumen, and scrolling is much smoother.','shop'],
   ['🛍','The new Lumen Store','Games, ebooks, documents and more from Lumen creators, with a cart, wishlist and reviews. Creators can sell their own things too.','shop'],

@@ -8,7 +8,7 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const BUILTINS=[{key:'b_nightbound',title:'Nightbound',type:'game',desc:'1v4 asymmetric horror · online multiplayer',url:()=>L.cfg.nbUrl,art:'radial-gradient(circle at 30% 20%,#5a1020,#1a0608 60%,#06070b)'},
   {key:'b_fixinggood',title:'Fixing Good',type:'game',price:800,desc:'Desert crime action · story mode',url:()=>'games/fixing-good.html',image:'games/fixing-good-poster.webp'},
   {key:'b_lumisleap',title:"Lumi's Leap",type:'game',desc:'2D platformer · six worlds',url:()=>'games/lumis-leap.html',image:'games/lumis-leap-poster.webp'},
-  {key:'b_chess',title:'Chess',type:'game',desc:'Six bots, from beginner to the unbeatable Raghuvir',url:()=>'games/chess.html',image:'games/chess-poster.webp'}];
+  {key:'b_chess',title:'Chess',type:'game',desc:'Seven bots, from beginner to Zenith, plus a leaderboard',url:()=>'games/chess.html',image:'games/chess-poster.webp'}];
 let me=null,hubCfg={},live=[],plays={},trend={},myItems=[],allItems=[],myApp=null,myProjects=[],allApps=[],allProjects=[],unsubs=[];
 const C=()=>L.cloud;
 // Fixing Good moved from a built-in game (plays under "b_fixinggood") to a Store product: its counts carry over

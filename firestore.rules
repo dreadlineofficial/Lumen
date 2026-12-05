@@ -589,9 +589,26 @@ service cloud.firestore {
       }
     }
 
+    // Chess leaderboard: one doc per win against a bot. Rules can't play chess, so every viewer replays the
+    // game (it must be legal and end in checkmate of the bot) and the top bots' moves are re-checked by an engine.
+    match /chessWins/{id} {
+      allow read: if signedIn();
+      allow create: if active() && id.matches('^' + uid() + '_[0-9]{10,14}$')
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'lv', 'you', 'moves', 'at'])
+        && request.resource.data.keys().hasAll(['uid', 'name', 'lv', 'you', 'moves', 'at'])
+        && request.resource.data.uid == uid()
+        && request.resource.data.name == get(/databases/$(database)/documents/users/$(uid())).data.name
+        && request.resource.data.lv in [1, 2, 3, 4, 5, 7, 8]
+        && request.resource.data.you in ['w', 'b']
+        && request.resource.data.moves is list && request.resource.data.moves.size() >= 4 && request.resource.data.moves.size() <= 600
+        && (request.resource.data.moves.size() % 2 == 1) == (request.resource.data.you == 'w')
+        && request.resource.data.at == request.time;
+      allow delete: if isAdmin() || (signedIn() && resource.data.uid == uid());
+    }
+
     // lets Lumen check that these rules are the ones published (js/cloud.js RULES_V must match; bump both together)
     match /rulesCheck/{v} {
-      allow get: if signedIn() && v == '2026-12-05a';
+      allow get: if signedIn() && v == '2026-12-05b';
     }
 
     match /server/{doc} {

@@ -46,6 +46,11 @@ button:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(167,139,250,.6)}
 .bot.boss .av{width:72px;height:72px;font-size:40px;border-radius:20px;animation:pulse 3s ease-in-out infinite}
 .bot.boss b{font-size:24px;background:linear-gradient(100deg,#fde68a,#f87171);-webkit-background-clip:text;background-clip:text;color:transparent}
 .bot.boss.on{box-shadow:inset 0 0 0 2px #f87171,0 20px 50px -18px rgba(239,68,68,.6)}
+.bot.god{background:radial-gradient(700px 220px at 0% 0%,rgba(103,232,249,.22),transparent 70%),radial-gradient(600px 260px at 100% 100%,rgba(124,58,237,.3),transparent 70%),linear-gradient(160deg,#0f1424,#0b0a18)}
+.bot.god b{background-image:linear-gradient(100deg,#a5f3fc,#c4b5fd 60%,#f0abfc)}
+.bot.god .av{animation:pulse2 3s ease-in-out infinite}@keyframes pulse2{50%{box-shadow:0 0 0 7px rgba(103,232,249,.16),inset 0 1px 0 rgba(255,255,255,.35)}}
+.bot.god.on{box-shadow:inset 0 0 0 2px #67e8f9,0 20px 50px -18px rgba(103,232,249,.55)}
+.mbox.god{background:radial-gradient(400px 220px at 50% 0,rgba(103,232,249,.35),transparent 70%),linear-gradient(160deg,#141a30,#0b0b17)}
 @keyframes pulse{50%{box-shadow:0 0 0 6px rgba(248,113,113,.15),inset 0 1px 0 rgba(255,255,255,.35)}}
 .opts{display:flex;align-items:center;gap:22px;flex-wrap:wrap;margin-top:26px}
 .seg{display:inline-flex;gap:4px;padding:4px;border-radius:999px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px var(--line)}
@@ -120,14 +125,42 @@ button:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(167,139,250,.6)}
 .promo-row button{width:76px;height:76px;padding:6px;border-radius:16px;background:var(--light)}
 .promo-row button:hover{background:#fff}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#232136;padding:10px 16px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--line),0 20px 40px -20px #000;font-size:14px;z-index:30;animation:fade .2s}
+.lbn{font-size:13px;margin:-6px 0 16px;color:var(--mute)}.lbn a{color:var(--acc)}
+#lbBtn{padding:9px 14px;font-size:14px;margin-top:10px}
+#lbView{max-width:1100px;margin:0 auto;padding:36px 24px 60px}
+.lbh{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.lbh h2{margin:0;font-size:clamp(34px,5vw,52px);letter-spacing:-.04em;font-weight:800}
+.lbsub{color:var(--mute);margin:10px 0 0;max-width:720px;font-size:14px}
+.lbsum{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 6px}
+.lbsum span{padding:7px 12px;border-radius:999px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px var(--line);font-size:13px;font-weight:600}
+.lbsum .unb{background:rgba(239,68,68,.14);box-shadow:inset 0 0 0 1px rgba(248,113,113,.35);color:#fecaca}
+.lbwrap{overflow-x:auto;margin-top:14px;border-radius:20px;background:linear-gradient(160deg,rgba(34,33,52,.9),rgba(20,20,31,.9));box-shadow:inset 0 0 0 1px var(--line)}
+.lbt{min-width:720px}
+.lbr{display:grid;grid-template-columns:44px minmax(140px,1fr) repeat(7,62px) 64px;align-items:center;padding:10px 14px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+.lbr>span{text-align:center}.lbr>span:nth-child(2){text-align:left;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lbr.hd{border-top:0;font-size:11px;color:var(--mute);font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.lbr.hd>span{display:flex;flex-direction:column;align-items:center;gap:2px}.lbr.hd>span:nth-child(2){align-items:flex-start}
+.lbr.hd i{font-style:normal;font-size:20px}
+.lbr.lbp{cursor:pointer}.lbr.lbp:hover{background:rgba(255,255,255,.04)}
+.lbr.me{background:rgba(167,139,250,.1)}
+.lbr .rk{color:var(--mute);font-weight:700}.lbr .r1{color:#fde68a}.lbr .r2{color:#e5e7eb}.lbr .r3{color:#fdba74}
+.lbr .z{color:rgba(255,255,255,.18)}
+.lbr .n{font-weight:800}.lbr .n.bs{color:#fca5a5}.lbr .n.gd{color:#67e8f9}
+.lbr .pd{color:var(--mute);font-style:normal}
+.lbd{padding:4px 14px 14px 58px;display:flex;flex-direction:column;gap:6px}
+.lbg{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13.5px;padding:8px 10px;border-radius:12px;background:rgba(0,0,0,.2)}
+.lbg .av{width:28px;height:28px;font-size:16px;border-radius:8px}
+.lbg .dt{color:var(--mute)}.lbg button{padding:6px 12px;font-size:12.5px;margin-left:auto}.lbg button+button{margin-left:0}
+.chip{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px}
+.chip.ok{background:rgba(74,222,128,.14);color:#86efac}.chip.bad{background:rgba(248,113,113,.15);color:#fca5a5}.chip.wait,.chip.unk{background:rgba(255,255,255,.08);color:var(--mute)}
+.lbmsg{padding:30px;text-align:center;color:var(--mute)}
 @media(max-width:860px){#game{grid-template-columns:1fr;justify-items:center;padding:10px}.side{width:var(--bs);max-height:none}.mv-wrap{max-height:170px}}
-@media(prefers-reduced-motion:reduce){.pc{transition:none}.bot.boss .av{animation:none}}
+@media(prefers-reduced-motion:reduce){.pc{transition:none}.bot.boss .av,.bot.god .av{animation:none}}
 </style>
 </head>
 <body>
 <section id="lobby">
-  <div class="lh"><div><h1>Chess<span class="serif">.</span></h1><p>Six bots, from someone who just learned the rules to <b>Raghuvir</b>, who plays like a supercomputer, because he is one. Pick an opponent and a side.</p></div>
-    <div class="record" id="record"></div></div>
+  <div class="lh"><div><h1>Chess<span class="serif">.</span></h1><p>Seven bots, from someone who just learned the rules to <b>Raghuvir</b>, who plays like a supercomputer, and <b>Zenith</b>, who taught him. Pick an opponent and a side.</p></div>
+    <div class="record"><div id="record"></div><button id="lbBtn">🏆 Leaderboard</button></div></div>
   <div id="resume" hidden><span id="resumeTxt"></span><button id="resumeNo">Discard</button><button class="primary" id="resumeBtn">Continue</button></div>
   <div class="sec">Choose your opponent</div>
   <div class="bots" id="bots"></div>
@@ -136,6 +169,12 @@ button:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(167,139,250,.6)}
     <div><span class="opt-l">Board</span><span class="seg" id="themeSeg"><button data-t="lumen">Lumen</button><button data-t="classic">Classic</button><button data-t="wood">Wood</button><button data-t="ice">Ice</button></span></div>
     <button class="primary" id="playBtn">Play</button>
   </div>
+</section>
+
+<section id="lbView" hidden>
+  <div class="lbh"><button id="lbBack">← Back</button><h2>Leaderboard</h2></div>
+  <p class="lbsub">Every win against the bots, by player. Each game is replayed on your device: it has to be a real, legal game that ends with the bot checkmated. Wins against Raghuvir and Zenith are also re-checked move by move, so made-up games are caught and left out. Wins with takebacks or hints don't count.</p>
+  <div id="lbBody"></div>
 </section>
 
 <section id="game" hidden>
@@ -161,6 +200,25 @@ button:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(167,139,250,.6)}
 <div class="modal" id="overM" hidden><div class="mbox" id="overBox"></div></div>
 
 <script src="chess-engine.js?v=2"></script>
+<script src="../js/config.js?v=20261205c"></script>
+<script type="module">
+/* Lumen accounts on the Chess page: posting wins and reading the leaderboard */
+import * as F from '../js/firebase.js';
+const CONF=window.LUMEN_CONFIG||{};
+if(CONF.firebase){try{
+  const app=F.initializeApp(CONF.firebase),auth=F.getAuth(app),db=F.getFirestore(app);
+  if(/^(localhost|127\.)/.test(location.hostname)&&new URLSearchParams(location.search).has('emu')){F.connectAuthEmulator(auth,'http://127.0.0.1:9099',{disableWarnings:true});F.connectFirestoreEmulator(db,'127.0.0.1',8080)}
+  let me=null,res;const ready=new Promise(r=>res=r);F.onAuthStateChanged(auth,u=>{me=u;res()});
+  window.ChessCloud={ready,get me(){return me},owner:()=>me?.uid==='P1z4pyemPiZqpS65YBTdzI469yO2',
+    async submit(g){const snap=await F.getDoc(F.doc(db,'users',me.uid));const name=snap.exists()?snap.data().name:null;
+      if(!name){const e=new Error('no profile');e.code='no-profile';throw e}
+      await F.setDoc(F.doc(db,'chessWins',me.uid+'_'+g.at),{uid:me.uid,name,lv:g.lv,you:g.you,moves:g.moves,at:F.serverTimestamp()})},
+    async list(){const s=await F.getDocs(F.query(F.collection(db,'chessWins'),F.orderBy('at','desc'),F.limit(1000)));
+      return s.docs.map(d=>{const x=d.data();return{id:d.id,uid:String(x.uid||''),name:String(x.name||'?'),lv:x.lv,you:x.you,moves:Array.isArray(x.moves)?x.moves.map(String):[],at:x.at?.toMillis?.()||0}})},
+    del:id=>F.deleteDoc(F.doc(db,'chessWins',id))};
+}catch(e){console.warn('Chess: online features off',e)}}
+window.dispatchEvent(new Event('chesscloud'));
+</script>
 <script>
 'use strict';
 const E=ChessEngine(16);
@@ -172,7 +230,8 @@ const BOTS=[
   {lv:3,name:'Sage',title:'Club player · ≈1200',emoji:'🦉',g:['#86efac','#16a34a'],blurb:'Sees simple tactics and punishes careless moves.'},
   {lv:4,name:'Orion',title:'Strong · ≈1600',emoji:'🐺',g:['#a5b4fc','#4f46e5'],blurb:'Knows real openings and calculates several moves deep.'},
   {lv:5,name:'Vega',title:'Expert · ≈2000',emoji:'🐉',g:['#f0abfc','#c026d3'],blurb:'Tournament strength. One slip and the game is gone.'},
-  {lv:7,name:'Raghuvir',title:'Impossible · ≈3000+',emoji:'👑',g:['#fde68a','#ef4444'],boss:true,blurb:'A chess supercomputer that sees deeper than any human ever could. No randomness, no handicaps, no mercy. He has never lost. Good luck.'}];
+  {lv:7,name:'Raghuvir',title:'Impossible · ≈3000+',emoji:'👑',g:['#fde68a','#ef4444'],boss:true,blurb:'A chess supercomputer that sees deeper than any human ever could. No randomness, no handicaps, no mercy. He has never lost. Good luck.'},
+  {lv:8,name:'Zenith',title:'Beyond impossible · ≈3500',emoji:'🌌',g:['#67e8f9','#7c3aed'],boss:true,god:true,blurb:'Raghuvir\'s master. A brain many times bigger that thinks longer and deeper on every move. Nothing on this site is stronger. The first game downloads about 95 MB.'}];
 /* Mastermind (lv 6) was retired; Raghuvir replaced him. Old games and picks move over to Raghuvir. */
 const RETIRED={6:7};
 const store={get:(k,d)=>{try{return JSON.parse(localStorage.getItem('lumen.chess.'+k))??d}catch{return d}},set:(k,v)=>{try{localStorage.setItem('lumen.chess.'+k,JSON.stringify(v))}catch{}}};
@@ -201,9 +260,9 @@ const sfx={move:()=>tone(520,.07,'triangle',.18),cap:()=>{tone(260,.12,'square',
 const botOf=lv=>BOTS.find(b=>b.lv===(RETIRED[lv]||lv))||BOTS[0];
 const loadGame=()=>{const g=store.get('game',null);if(g&&RETIRED[g.lv])g.lv=RETIRED[g.lv];return g};
 const avHTML=b=>`<span class="av" style="--g1:${b.g[0]};--g2:${b.g[1]}">${b.emoji}</span>`;
-function lobby(){cancelBot();if(prefs.bot===7&&SF.state==='off')setTimeout(()=>SF.init(),300);$('#game').hidden=true;$('#lobby').hidden=false;document.title='Chess · Lumen';
+function lobby(){cancelBot();if(prefs.bot===7&&ENG[7].state==='off')setTimeout(()=>ENG[7].init(),300);$('#game').hidden=true;$('#lbView').hidden=true;$('#lobby').hidden=false;document.title='Chess · Lumen';
   $('#bots').innerHTML=BOTS.slice().sort((a,b)=>(a.boss?1:0)-(b.boss?1:0)).map(b=>{const s=stats[b.lv]||{w:0,d:0,l:0};
-    return`<button class="bot${b.boss?' boss':''}${prefs.bot===b.lv?' on':''}" data-lv="${b.lv}">${avHTML(b)}<span><b>${b.name}</b><span class="t">${b.title}</span><p>${b.blurb}</p></span><span class="rec${s.w?' won':''}">${s.w?'✓ Beaten · ':''}${s.w}W ${s.d}D ${s.l}L</span></button>`}).join('');
+    return`<button class="bot${b.boss?' boss':''}${b.god?' god':''}${prefs.bot===b.lv?' on':''}" data-lv="${b.lv}">${avHTML(b)}<span><b>${b.name}</b><span class="t">${b.title}</span><p>${b.blurb}</p></span><span class="rec${s.w?' won':''}">${s.w?'✓ Beaten · ':''}${s.w}W ${s.d}D ${s.l}L</span></button>`}).join('');
   document.querySelectorAll('#colorSeg button').forEach(x=>x.classList.toggle('on',x.dataset.c===prefs.color));
   document.querySelectorAll('#themeSeg button').forEach(x=>x.classList.toggle('on',x.dataset.t===prefs.theme));
   const tot=Object.values(stats).reduce((a,s)=>({w:a.w+s.w,d:a.d+s.d,l:a.l+s.l}),{w:0,d:0,l:0});
@@ -220,7 +279,7 @@ function applyTheme(){document.body.className='th-'+prefs.theme}
 
 /* ---------- game ---------- */
 function start(){cancelBot();$('#think').textContent='';const you=prefs.color==='r'?(Math.random()<.5?'w':'b'):prefs.color;G={lv:prefs.bot,you,moves:[],sans:[],over:null,assisted:false,at:Date.now()};store.set('game',G);enterGame()}
-function enterGame(){$('#lobby').hidden=true;$('#game').hidden=false;flipped=G.you==='b';rebuild();sizeBoard();drawSquares();fullPieces();update();document.title=`Chess vs ${botOf(G.lv).name} · Lumen`;
+function enterGame(){$('#lobby').hidden=true;$('#lbView').hidden=true;$('#game').hidden=false;$('#newBtn').textContent=G.review?'← Leaderboard':'New opponent';flipped=G.you==='b';rebuild();sizeBoard();drawSquares();fullPieces();update();document.title=`Chess vs ${botOf(G.lv).name} · Lumen`;
   if(!G.over&&turn()!==G.you)botMove()}
 const turn=()=>E.side?'b':'w';
 function rebuild(){E.setFen(E.START);positions=[E.hash];for(const u of G.moves){const m=E.fromUci(u);if(!m)break;E.make(m);positions.push(E.hash)}}
@@ -252,7 +311,7 @@ function highlight(){const last=G.moves.length?G.moves[G.moves.length-1]:null;co
 const sqIdx=n=>(n.charCodeAt(1)-49)*8+(n.charCodeAt(0)-97);
 
 function players(){const b=botOf(G.lv);const botSide=G.you==='w'?'b':'w';const th=!G.over&&turn()===botSide;
-  const you=`<span class="av" style="--g1:#c4b5fd;--g2:#7c5cff">🙂</span><span class="nm"><b>You</b><small>${G.you==='w'?'White':'Black'}</small></span>`;
+  const you=`<span class="av" style="--g1:#c4b5fd;--g2:#7c5cff">🙂</span><span class="nm"><b>${G.review?esc(G.review.name):'You'}</b><small>${G.you==='w'?'White':'Black'}</small></span>`;
   const bot=`${avHTML(b)}<span class="nm"><b>${b.name}</b><small>${th?`Thinking<span class="dots"><i></i><i></i><i></i></span>`:b.title}</small></span>`;
   const caps=capsHTML();const top=flipped?'w':'b';
   $('#plTop').innerHTML=(top===G.you?you:bot)+caps[top];$('#plBot').innerHTML=(top===G.you?bot:you)+caps[top==='w'?'b':'w']}
@@ -267,7 +326,7 @@ function update(){legalNow=G.over?[]:E.legal();highlight();players();$('#moves')
   const b=botOf(G.lv),myTurn=turn()===G.you;
   $('#status').innerHTML=G.over?`<span>🏁</span><span>${G.over.title}<small>${G.over.why}</small></span>`:myTurn?`<span>🎯</span><span>Your move${E.inCheck()?' (you\'re in check!)':''}<small>Drag a piece, or tap it and then a square</small></span>`:`<span>${b.emoji}</span><span>${b.name} is thinking<small>${b.boss?'Seeing further than you can…':'Hang on…'}</small></span>`;
   $('#assist').hidden=!G.assisted||!!G.over;
-  $('#undoBtn').disabled=!G.moves.length;$('#hintBtn').disabled=!!G.over||!myTurn;$('#resignBtn').disabled=!!G.over;
+  $('#undoBtn').disabled=!G.moves.length||!!G.review;$('#hintBtn').disabled=!!G.over||!myTurn;$('#resignBtn').disabled=!!G.over;
   $('#soundBtn').textContent=prefs.sound?'🔊 Sound on':'🔇 Sound off'}
 
 /* ---------- moving ---------- */
@@ -283,70 +342,99 @@ function checkEnd(){const L=E.legal();const b=botOf(G.lv);let r=null,why='';
   if(r)finish(r,why)}
 function finish(r,why){const b=botOf(G.lv);G.over={r,why,title:r==='w'?'You won!':r==='l'?`${b.name} won`:'Draw'};
   const counts=r!=='w'||!G.assisted;const s=stats[G.lv]||(stats[G.lv]={w:0,d:0,l:0});if(counts)s[r]++;store.set('stats',stats);store.set('game',G);
+  if(r==='w'&&counts)postWin(G);
   cancelBot();$('#think').textContent='';sfx.end(r==='w');setTimeout(()=>showOver(r,why,counts),500)}
 function showOver(r,why,counts){const b=botOf(G.lv),boss=b.boss&&r==='w'&&counts;
-  $('#overBox').className='mbox'+(boss?' boss':r==='w'?' win':'');
-  $('#overBox').innerHTML=`<div class="big">${boss?'👑':r==='w'?'🏆':r==='d'?'🤝':b.emoji}</div><h2>${boss?'You beat Raghuvir!':r==='w'?'You won!':r==='d'?'Draw':`${b.name} wins`}</h2>
-    <p>${why}${r==='w'&&!counts?' · with takebacks or hints, so it doesn\'t count. Try it clean!':boss?'. Almost nobody on Earth can do that. Screenshot it.':r==='l'&&b.boss?'. Raghuvir remains undefeated.':r==='d'&&b.boss?'. A draw against Raghuvir is a huge result.':''}</p>
+  $('#overBox').className='mbox'+(boss?(b.god?' god':' boss'):r==='w'?' win':'');
+  $('#overBox').innerHTML=`<div class="big">${boss?(b.god?'🌌':'👑'):r==='w'?'🏆':r==='d'?'🤝':b.emoji}</div><h2>${boss?`You beat ${b.name}!`:r==='w'?'You won!':r==='d'?'Draw':`${b.name} wins`}</h2>
+    <p>${why}${r==='w'&&!counts?' · with takebacks or hints, so it doesn\'t count. Try it clean!':boss?'. Almost nobody on Earth can do that. Screenshot it.':r==='l'&&b.boss?`. ${b.name} remains undefeated.`:r==='d'&&b.boss?`. A draw against ${b.name} is a huge result.`:''}</p>
+    ${G.lbMsg?`<p class="lbn" id="lbNote">${G.lbMsg}</p>`:'<p class="lbn" id="lbNote" hidden></p>'}
     <div class="btns"><button id="ovReview">See the board</button><button id="ovNew">Other opponent</button><button class="primary" id="ovAgain">Rematch</button></div>`;
   $('#overM').hidden=false;$('#ovReview').onclick=()=>{$('#overM').hidden=true};$('#ovNew').onclick=()=>{$('#overM').hidden=true;lobby()};
   $('#ovAgain').onclick=()=>{$('#overM').hidden=true;prefs.bot=G.lv;start()}}
 
 /* ---------- the bots (run in workers so the page never freezes) ---------- */
 let W=null;const newWorker=()=>{try{W?.terminate();W=new Worker('chess-engine.js?v=2')}catch{W=null}};newWorker();
-function cancelBot(){reqId++;clearTimeout(watchdog);SF.cancel();if(busy){busy=false;newWorker()}}
+function cancelBot(){reqId++;clearTimeout(watchdog);for(const e of Object.values(ENG))e.cancel();if(busy){busy=false;newWorker()}}
 let watchdog=0;
 
-/* Raghuvir's brain (see raghuvir/README.md) at full strength. It is never weakened:
-   no Skill Level, no UCI_LimitStrength, no randomness. It also thinks on your time (pondering).
-   If it can't load, Raghuvir falls back to Lumen's own engine at full depth. */
-const SF={w:null,state:'off',running:null,want:null,stopping:0,noStop:false,
-  init(){if(this.state!=='off')return;let w;try{w=new Worker('raghuvir/raghuvir.js?v=1')}catch{this.state='dead';return}
-    this.w=w;this.state='loading';
-    const fail=()=>{if(this.w!==w)return;const r=[this.running,this.want];this.kill();this.state='dead';for(const x of r)if(x&&!x.dead)x.fail?.()};
-    this.loadTo=setTimeout(fail,25000);
+/* The two top bots run big UCI engines in workers (see raghuvir/README.md and zenith/README.md), at full strength:
+   no skill limit, no randomness. They also think on your time (pondering).
+   Zenith falls back to Raghuvir's engine, and Raghuvir to Lumen's own engine, if one can't load. */
+async function bigWasm(url,size,onProg){
+  let c=null;try{c=await caches.open('lumen-chess-engines')}catch{}
+  const hit=c&&await c.match(url).catch(()=>null);
+  if(hit){const b=await hit.blob();return b.type==='application/wasm'?b:new Blob([b],{type:'application/wasm'})}
+  const ac=new AbortController();let stall=setTimeout(()=>ac.abort(),30000);
+  const res=await fetch(url,{signal:ac.signal});if(!res.ok)throw new Error('http '+res.status);
+  const rd=res.body.getReader(),parts=[];let got=0;
+  for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;clearTimeout(stall);stall=setTimeout(()=>ac.abort(),30000);onProg?.(got,size)}
+  clearTimeout(stall);const blob=new Blob(parts,{type:'application/wasm'});
+  if(c)c.put(url,new Response(blob,{headers:{'content-type':'application/wasm'}})).catch(()=>{});
+  return blob}
+function uciEngine(o){return{w:null,state:'off',running:null,want:null,stopping:0,noStop:false,tok:null,
+  init(){if(this.state!=='off')return;this.state='loading';const tok=this.tok={};
+    (o.big?bigWasm(o.big,o.size,o.onProg).then(b=>{this.blobUrl=URL.createObjectURL(b);return o.url+'#'+encodeURIComponent(this.blobUrl)}):Promise.resolve(o.url))
+      .then(u=>{if(this.tok===tok)this.start(u)},()=>{if(this.tok===tok)this.die()})},
+  /* give up on this engine for good: anything waiting on it moves to the next engine down */
+  die(){const r=[this.running,this.want];this.kill();this.state='dead';for(const x of r)if(x&&!x.dead)x.fail?.()},
+  start(u){let w;try{w=new Worker(u)}catch{this.die();return}
+    this.w=w;
+    const fail=()=>{if(this.w===w)this.die()};
+    this.loadTo=setTimeout(fail,o.loadMs||25000);
     w.onerror=e=>{e.preventDefault?.();fail()};
     w.onmessage=e=>{if(this.w!==w||typeof e.data!=='string')return;const l=e.data;
-      if(l==='uciok'){w.postMessage('setoption name Hash value 64');w.postMessage('isready')}
-      else if(l==='readyok'&&this.state==='loading'){clearTimeout(this.loadTo);this.state='ready';this.pump()}
+      if(l==='uciok'){w.postMessage('setoption name Hash value '+o.hash);w.postMessage('isready')}
+      else if(l==='readyok'&&this.state==='loading'){clearTimeout(this.loadTo);this.state='ready';if(this.blobUrl){URL.revokeObjectURL(this.blobUrl);this.blobUrl=null}this.pump()}
       else if(l.startsWith('info ')&&l.includes(' depth ')){const r=this.running;if(r&&!r.dead)r.info?.(l)}
       else if(l.startsWith('bestmove')){clearTimeout(this.stopping);this.stopping=0;const r=this.running,t=l.split(/\s+/);this.running=null;
         if(r&&!r.dead)r.done(t[1],t[3]);this.pump()}};
     w.postMessage('uci')},
-  kill(){clearTimeout(this.loadTo);clearTimeout(this.stopping);this.stopping=0;try{this.w?.terminate()}catch{}this.w=null;this.state='off';this.running=null;this.want=null},
+  kill(){this.tok=null;clearTimeout(this.loadTo);clearTimeout(this.stopping);this.stopping=0;try{this.w?.terminate()}catch{}
+    if(this.blobUrl){URL.revokeObjectURL(this.blobUrl);this.blobUrl=null}this.w=null;this.state='off';this.running=null;this.want=null},
   /* one search at a time; a new request first stops whatever is running (a ponder, or a stale search) */
-  request(r){this.want=r;this.init();if(this.state==='dead'){this.want=null;r.fail?.();return}
+  request(r){if(this.state==='dead'){r.fail?.();return}this.want=r;this.init();
     if(this.running){this.running.dead=true;this.halt()}else this.pump()},
   pump(){if(this.state!=='ready'||this.running||!this.want)return;const r=this.running=this.want;this.want=null;
     if(r.fresh)this.w.postMessage('ucinewgame');
-    this.w.postMessage('position startpos'+(r.moves.length?' moves '+r.moves.join(' '):''));this.w.postMessage('go movetime '+r.ms)},
+    this.w.postMessage('position startpos'+(r.moves.length?' moves '+r.moves.join(' '):''));this.w.postMessage('go movetime '+r.ms+(r.extra||''))},
   halt(){if(this.stopping||!this.w)return;this.w.postMessage('stop');
     /* if 'stop' is ignored, restart the engine rather than wait */
     this.stopping=setTimeout(()=>{this.noStop=true;const want=this.want;this.kill();if(want){this.want=want;this.init()}},1500)},
-  cancel(){this.want=null;if(this.running&&!this.running.dead){this.running.dead=true;this.halt()}}};
-const sfOn=()=>G&&G.lv===7&&SF.state!=='dead';
-function ponder(expect){if(!sfOn()||SF.noStop||!expect||document.hidden||G.over||turn()!==G.you)return;
-  const m=E.fromUci(expect);if(!m)return;SF.request({moves:[...G.moves,expect],ms:45000,ponder:true,done:()=>{},fail:()=>{}})}
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&SF.running?.ponder)SF.cancel()});
+  cancel(){this.want=null;if(this.running&&!this.running.dead){this.running.dead=true;this.halt()}}}}
+const MB=n=>Math.round(n/1048576);
+const ENG={
+  7:uciEngine({url:'raghuvir/raghuvir.js?v=1',hash:64}),
+  8:uciEngine({url:'zenith/zenith.js?v=1',big:'zenith/zenith.wasm?v=1',size:99169054,hash:navigator.deviceMemory&&navigator.deviceMemory<=4?32:128,loadMs:90000,
+    onProg:(g,t)=>{if(G&&G.lv===8&&!G.over)$('#think').textContent=`Downloading Zenith's brain · ${MB(g)} / ${MB(t)} MB (first time only)`}})};
+/* the engine that plays for this game's bot, falling back down the chain */
+function engFor(lv){for(let l=lv;l>=7;l--)if(ENG[l]&&ENG[l].state!=='dead')return {e:ENG[l],native:l===lv};return null}
+function ponder(e,expect){if(!G||G.over||G.review||e.noStop||!expect||document.hidden||turn()!==G.you)return;
+  if(!E.fromUci(expect))return;e.request({moves:[...G.moves,expect],ms:45000,ponder:true,done:()=>{},fail:()=>{}})}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)for(const e of Object.values(ENG))if(e.running?.ponder)e.cancel()});
 
 function botMove(){const id=++reqId;busy=true;update();clearTimeout(watchdog);
-  const done=d=>{if(id!==reqId)return;busy=false;clearTimeout(watchdog);if(!G||G.over)return;const m=d.move&&E.fromUci(d.move);if(!m){const L=E.legal();if(L.length)doMove(L[0]);return}doMove(m);if(d.ponder)ponder(d.ponder)};
+  const done=d=>{if(id!==reqId)return;busy=false;clearTimeout(watchdog);if(!G||G.over)return;const m=d.move&&E.fromUci(d.move);if(!m){const L=E.legal();if(L.length)doMove(L[0]);return}
+    doMove(m);if(d.ponder&&d.eng)ponder(d.eng,d.ponder)};
   const own=lv=>{if(!W){setTimeout(()=>{const r=E.think({time:[0,100,200,300,800,2000,5000][lv],depth:[0,1,2,3,5,9,64][lv]});done({move:E.uci(r.move)})},50);return}
     W.onmessage=e=>{const d=e.data;if(d.id!==id)return;if(d.info){if(lv>=4)$('#think').textContent=`Looking ${d.info.depth} move${d.info.depth===1?'':'s'} ahead · ${fmtN(d.info.nodes)} positions`;return}
       $('#think').textContent=d.book?'Playing from its opening book':d.depth?`Looked ${d.depth} move${d.depth===1?'':'s'} ahead${d.nodes?` · ${fmtN(d.nodes)} positions`:''}`:'';done(d)};
     W.postMessage({id,cmd:'move',moves:G.moves,level:lv})};
-  if(!sfOn()){own(Math.min(G.lv,6));return}
-  /* Raghuvir */
-  const n=G.moves.length,ms=n<6?1000:n<14?2200:3200;
-  $('#think').textContent=SF.state==='ready'?'':'Waking up Raghuvir…';
-  let last=null;
-  const backup=()=>{if(id!==reqId)return;SF.kill();SF.state='dead';$('#think').textContent='';own(6)};
-  watchdog=setTimeout(backup,ms+(SF.state==='ready'?12000:40000));
-  SF.request({moves:G.moves.slice(),ms,fresh:n<2,
-    info:l=>{if(id!==reqId)return;const g=k=>{const t=l.split(' '),i=t.indexOf(k);return i<0?null:t[i+1]};const dp=+g('depth'),nd=+g('nodes'),mt=g('mate');if(!dp||!nd)return;
-      last={dp,nd,mt};$('#think').textContent=mt&&+mt>0?`Sees checkmate in ${mt} · ${fmtN(nd)} positions`:`Looking ${dp} moves ahead · ${fmtN(nd)} positions`},
-    done:(mv,pd)=>{if(id!==reqId)return;$('#think').textContent=last?(last.mt&&+last.mt>0?`Sees checkmate in ${last.mt}`:`Looked ${last.dp} moves ahead · ${fmtN(last.nd)} positions`):'';done({move:mv,ponder:pd})},
-    fail:backup})}
+  const big=()=>{if(id!==reqId)return;const pick=engFor(G.lv);
+    if(!pick){G.fb=true;store.set('game',G);own(6);return}
+    if(!pick.native&&!G.fb){G.fb=true;store.set('game',G)}
+    const e=pick.e,n=G.moves.length,z=G.lv===8&&pick.native;
+    const ms=z?(n<6?1500:n<14?3500:5000):(n<6?1000:n<14?2200:3200);
+    if(e.state!=='ready'&&!(z&&e.state==='loading'))$('#think').textContent=`Waking up ${botOf(G.lv).name}…`;
+    let last=null;clearTimeout(watchdog);
+    const backup=()=>{if(id!==reqId)return;clearTimeout(watchdog);e.kill();e.state='dead';big()};
+    watchdog=setTimeout(backup,ms+(e.state==='ready'?15000:z?300000:40000));
+    e.request({moves:G.moves.slice(),ms,fresh:n<2,
+      info:l=>{if(id!==reqId)return;const t=l.split(' '),g=k=>{const i=t.indexOf(k);return i<0?null:t[i+1]};const dp=+g('depth'),nd=+g('nodes'),mt=g('mate');if(!dp||!nd)return;
+        last={dp,nd,mt};$('#think').textContent=mt&&+mt>0?`Sees checkmate in ${mt} · ${fmtN(nd)} positions`:`Looking ${dp} moves ahead · ${fmtN(nd)} positions`},
+      done:(mv,pd)=>{if(id!==reqId)return;$('#think').textContent=last?(last.mt&&+last.mt>0?`Sees checkmate in ${last.mt}`:`Looked ${last.dp} moves ahead · ${fmtN(last.nd)} positions`):'';done({move:mv,ponder:pd,eng:e})},
+      fail:backup})};
+  if(G.lv>=7)big();else own(G.lv)}
 const fmtN=n=>n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e3?Math.round(n/1e3)+'k':n;
 function hint(){if(G.over||turn()!==G.you)return;G.assisted=true;store.set('game',G);toast('Finding a good move…');const id=++reqId;
   const show=d=>{if(id!==reqId)return;const m=d.move&&E.fromUci(d.move);if(!m)return;hintSq=[E.from(m),E.to(m)];update()};
@@ -375,8 +463,81 @@ function askPromo(opts,dropped){const white=G.you==='w';$('#promoRow').innerHTML
   $('#promoRow').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;$('#promoM').hidden=true;const m=opts.find(x=>E.promo(x)===+b.dataset.t);if(m)doMove(m)};
   $('#promoM').onclick=e=>{if(e.target.id==='promoM'){$('#promoM').hidden=true;fullPieces();selected=-1;highlight()}}}
 
+/* ---------- leaderboard ---------- */
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+/* the cloud module loads after this script; wait for it (it may never come if Lumen is offline) */
+function cloud(){return new Promise(res=>{if(window.ChessCloud)return res(window.ChessCloud);const t=setTimeout(()=>res(window.ChessCloud||null),8000);
+  addEventListener('chesscloud',()=>{clearTimeout(t);res(window.ChessCloud||null)},{once:true})})}
+async function postWin(g){
+  const say=t=>{g.lbMsg=t;if(G===g){const n=$('#lbNote');if(n){n.innerHTML=t;n.hidden=false}}};
+  if(g.lv===6||g.review)return;
+  if(g.fb){say(`Not added to the leaderboard: ${botOf(g.lv).name}'s full brain didn't load on this device, so he played weaker than usual.`);return}
+  const C=await cloud();if(!C){say('The leaderboard isn\'t available right now.');return}
+  await C.ready;if(!C.me){say('Sign in to Lumen to put your wins on the leaderboard.');return}
+  say('Adding your win to the leaderboard…');
+  try{await C.submit({lv:g.lv,you:g.you,moves:g.moves.slice(),at:g.at||Date.now()});say('🏆 Added to the <a href="#" data-lb>leaderboard</a>.')}
+  catch(e){say(e.code==='no-profile'?'Finish setting up your Lumen profile to get on the leaderboard.':e.code==='permission-denied'?'Couldn\'t add it to the leaderboard: the site\'s database rules need updating (tell the admin).':'Couldn\'t reach the leaderboard. Check your connection.')}}
+document.addEventListener('click',e=>{if(e.target.closest('[data-lb]')){e.preventDefault();$('#overM').hidden=true;openLB()}});
+
+/* checking a posted game: replay it (legal, ends with the bot checkmated, not already drawn) */
+const E2=ChessEngine(10);
+function replay(moves){E2.setFen(E2.START);const sans=[],hs=[E2.hash];
+  for(const u of moves){if(E2.half>=100||E2.insufficient()||hs.filter(h=>h===E2.hash).length>=3)return null;
+    const m=E2.fromUci(u);if(!m)return null;sans.push(E2.san(m));E2.make(m);hs.push(E2.hash)}
+  return{sans,mate:!E2.legal().length&&E2.inCheck(),loser:E2.side?'b':'w'}}
+/* Raghuvir and Zenith never blunder: re-check each of the bot's moves with an engine and compare it with the best move.
+   A made-up game needs the bot to throw the game away somewhere, and that shows up here. */
+const VE=uciEngine({url:'raghuvir/raghuvir.js?v=1',hash:16});
+function evalPos(moves,extra){return new Promise(res=>{let sc=null;
+  VE.request({moves,ms:150,extra,info:l=>{const t=l.split(' '),i=t.indexOf('score');if(i<0||t.includes('lowerbound')||t.includes('upperbound'))return;
+      const v=+t[i+2];sc=t[i+1]==='mate'?(v>0?1000:-1000):Math.max(-1000,Math.min(1000,v))},
+    done:()=>res(sc),fail:()=>res(null)})})}
+async function deepCheck(d){let lost=0,n=0;
+  for(let i=0;i<d.moves.length;i++){if((i%2?'b':'w')===d.you)continue;
+    const pre=d.moves.slice(0,i),best=await evalPos(pre),played=await evalPos(pre,' searchmoves '+d.moves[i]);
+    if(!LBV.open)return null;if(best==null||played==null)return 'unk';
+    if(best>-600){const loss=Math.max(0,best-played);if(loss>250)return 'bad';lost+=Math.min(loss,300);n++}}
+  return n&&lost/n>60?'bad':'ok'}
+const LBV={docs:[],open:false,openRow:null,checks:store.get('checks',{}),busy:false};
+function statusOf(d){const r=replay(d.moves);if(!r||!r.mate||r.loser===d.you||![1,2,3,4,5,7,8].includes(d.lv)||!['w','b'].includes(d.you))return 'bad';
+  return d.lv>=7?(LBV.checks[d.id]||'wait'):'ok'}
+async function runChecks(){if(LBV.busy)return;LBV.busy=true;
+  try{for(const d of LBV.docs){if(!LBV.open)break;if(d.st!=='wait')continue;
+    const r=await deepCheck(d);if(r==null)break;d.st=r;if(r!=='unk'){LBV.checks[d.id]=r;store.set('checks',LBV.checks)}renderLB()}}
+  finally{LBV.busy=false;if(LBV.open&&LBV.docs.some(d=>d.st==='wait'))runChecks()}}
+async function openLB(){cancelBot();$('#lobby').hidden=true;$('#game').hidden=true;$('#lbView').hidden=false;LBV.open=true;document.title='Leaderboard · Chess · Lumen';scrollTo(0,0);
+  const body=$('#lbBody'),msg=t=>body.innerHTML=`<div class="lbwrap"><div class="lbmsg">${t}</div></div>`;
+  msg('Loading the leaderboard…');const C=await cloud();
+  if(!C){msg('The leaderboard isn\'t available right now.');return}
+  await C.ready;if(!LBV.open)return;if(!C.me){msg('Sign in to Lumen to see the leaderboard and get on it.');return}
+  try{LBV.docs=await C.list()}catch(e){msg(e.code==='permission-denied'?'The leaderboard needs the site\'s database rules updating (tell the admin).':'Couldn\'t load the leaderboard. Check your connection.');return}
+  if(!LBV.open)return;for(const d of LBV.docs)d.st=statusOf(d);renderLB();runChecks()}
+$('#lbBtn').onclick=openLB;$('#lbBack').onclick=()=>{LBV.open=false;lobby()};
+const LBB=()=>BOTS.slice().sort((a,b)=>a.lv-b.lv);
+const CHIP={ok:'<span class="chip ok">✓ checked</span>',bad:'<span class="chip bad">⚠ didn\'t check out, not counted</span>',wait:'<span class="chip wait">checking…</span>',unk:'<span class="chip unk">couldn\'t check yet</span>'};
+function renderLB(){const C=window.ChessCloud,mine=C?.me?.uid,P=new Map();
+  for(const d of LBV.docs){let p=P.get(d.uid);if(!p)P.set(d.uid,p={uid:d.uid,name:d.name,w:{},pend:{},games:[],tot:0,best:0});
+    p.games.push(d);if(d.st==='ok'){p.w[d.lv]=(p.w[d.lv]||0)+1;p.tot++;if(d.lv>p.best)p.best=d.lv}else if(d.st==='wait'||d.st==='unk')p.pend[d.lv]=1}
+  const rows=[...P.values()].sort((a,b)=>b.best-a.best||(b.w[b.best]||0)-(a.w[a.best]||0)||b.tot-a.tot||a.name.localeCompare(b.name));
+  const ok=LBV.docs.filter(d=>d.st==='ok'),beat=lv=>ok.some(d=>d.lv===lv);
+  const sum=`<div class="lbsum"><span>${rows.length} player${rows.length===1?'':'s'}</span><span>${ok.length} checked win${ok.length===1?'':'s'}</span>${[7,8].map(lv=>{const b=botOf(lv);return beat(lv)?`<span>${b.emoji} ${b.name} has been beaten</span>`:`<span class="unb">${b.emoji} ${b.name}: never beaten</span>`}).join('')}</div>`;
+  if(!rows.length){$('#lbBody').innerHTML=sum+`<div class="lbwrap"><div class="lbmsg">No wins yet. Beat any bot while signed in to get on the board.</div></div>`;return}
+  const hd=`<div class="lbr hd"><span>#</span><span>Player</span>${LBB().map(b=>`<span title="${b.name}"><i>${b.emoji}</i>${b.name}</span>`).join('')}<span>Total</span></div>`;
+  let rank=0;const body=rows.map(p=>{const rk=p.tot?++rank:null;
+    const cells=LBB().map(b=>{const n=p.w[b.lv]||0;return`<span>${n?`<b class="n${b.god?' gd':b.boss?' bs':''}">${n}</b>`:p.pend[b.lv]?'<i class="pd" title="Being checked">…</i>':'<span class="z">·</span>'}</span>`}).join('');
+    const open=LBV.openRow===p.uid;
+    const det=open?`<div class="lbd">${p.games.map(d=>{const b=botOf(d.lv);return`<div class="lbg">${avHTML(b)}<span>Beat <b>${b.name}</b> as ${d.you==='w'?'White':'Black'} in ${Math.ceil(d.moves.length/2)} moves</span><span class="dt">${d.at?new Date(d.at).toLocaleDateString():''}</span>${CHIP[d.st]||''}<button data-view="${esc(d.id)}">View game</button>${C?.owner()||d.uid===mine?`<button data-del="${esc(d.id)}" title="Remove this win">🗑</button>`:''}</div>`}).join('')}</div>`:'';
+    return`<div class="lbr lbp${p.uid===mine?' me':''}" data-row="${esc(p.uid)}"><span class="rk${rk&&rk<=3?' r'+rk:''}">${rk||'–'}</span><span>${esc(p.name)}${p.uid===mine?' <small style="color:var(--mute);font-weight:500">(you)</small>':''}</span>${cells}<span><b>${p.tot}</b></span></div>${det}`}).join('');
+  $('#lbBody').innerHTML=sum+`<div class="lbwrap"><div class="lbt">${hd}${body}</div></div>`}
+$('#lbBody').onclick=async e=>{const v=e.target.closest('[data-view]'),dl=e.target.closest('[data-del]'),row=e.target.closest('[data-row]');
+  if(v){const d=LBV.docs.find(x=>x.id===v.dataset.view);if(d)viewGame(d);return}
+  if(dl){if(!confirm('Remove this win from the leaderboard?'))return;try{await window.ChessCloud.del(dl.dataset.del);LBV.docs=LBV.docs.filter(x=>x.id!==dl.dataset.del);renderLB()}catch{toast('Couldn\'t remove it')}return}
+  if(row){LBV.openRow=LBV.openRow===row.dataset.row?null:row.dataset.row;renderLB()}};
+function viewGame(d){const r=replay(d.moves);if(!r){toast('That game doesn\'t replay');return}LBV.open=false;cancelBot();
+  G={lv:d.lv,you:d.you,moves:d.moves.slice(),sans:r.sans,over:{r:'w',why:r.mate?'Checkmate':'',title:`${d.name} won`},assisted:false,review:{name:d.name}};enterGame()}
+
 /* ---------- controls ---------- */
-$('#undoBtn').onclick=()=>{if(!G.moves.length)return;cancelBot();
+$('#undoBtn').onclick=()=>{if(!G.moves.length||G.review)return;cancelBot();
   if(G.over){G.over=null}
   // take back to just before your own last move
   const yourParity=G.you==='w'?0:1;do{G.moves.pop();G.sans.pop()}while(G.moves.length&&(G.moves.length%2)!==yourParity);
@@ -384,7 +545,7 @@ $('#undoBtn').onclick=()=>{if(!G.moves.length)return;cancelBot();
 $('#hintBtn').onclick=hint;
 $('#flipBtn').onclick=()=>{flipped=!flipped;drawSquares();E.board().forEach((p,i)=>{if(els[i])place(els[i],i)});update()};
 $('#resignBtn').onclick=()=>{if(G.over)return;if(confirm('Resign this game?'))finish('l','You resigned');update()};
-$('#newBtn').onclick=()=>{if(G&&!G.over&&G.moves.length>1&&!confirm('Leave this game? It stays saved so you can continue later.'))return;cancelBot();lobby()};
+$('#newBtn').onclick=()=>{if(G?.review){G=null;openLB();return}if(G&&!G.over&&G.moves.length>1&&!confirm('Leave this game? It stays saved so you can continue later.'))return;cancelBot();lobby()};
 $('#soundBtn').onclick=()=>{prefs.sound=!prefs.sound;store.set('prefs',prefs);update()};
 addEventListener('keydown',e=>{if($('#game').hidden||e.target.closest('input,textarea'))return;if(e.key==='f'||e.key==='F')$('#flipBtn').click()});
 function toast(t){const el=document.createElement('div');el.className='toast';el.textContent=t;document.body.appendChild(el);setTimeout(()=>el.remove(),1800)}

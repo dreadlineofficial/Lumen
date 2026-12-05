@@ -652,7 +652,7 @@ let serverChannels=null,banned=false,inbox=[];
 const ADMIN_UID='P1z4pyemPiZqpS65YBTdzI469yO2';
 // Are the published Firestore rules up to date? Only the newest rules allow reading rulesCheck/RULES_V
 // (it must match "match /rulesCheck" in firestore.rules). null = not known yet.
-const RULES_V='2026-12-05a';let rulesLive=null;
+const RULES_V='2026-12-05b';let rulesLive=null;
 async function checkRules(){if(!me)return null;try{await F.getDoc(D('rulesCheck',RULES_V));rulesLive=true}catch(e){if(e.code==='permission-denied')rulesLive=false}return rulesLive}
 const RULES_MSG='Firebase is still running older security rules, so this can’t be saved yet. The Lumen owner needs to publish the latest firestore.rules (Admin → Overview shows how).';
 const isOwner=()=>me?.uid===ADMIN_UID;
