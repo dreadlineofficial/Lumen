@@ -121,6 +121,13 @@ button:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(167,139,250,.6)}
 .mbox .btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 .mbox.win{background:radial-gradient(400px 200px at 50% 0,rgba(74,222,128,.25),transparent 70%),linear-gradient(160deg,#1e2a26,#131a18)}
 .mbox.boss{background:radial-gradient(400px 220px at 50% 0,rgba(253,230,138,.35),transparent 70%),linear-gradient(160deg,#2c2214,#16110b)}
+.ldav{display:flex;justify-content:center}.ldav .av{width:72px;height:72px;font-size:40px;border-radius:20px}
+.ldbar{height:8px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin:-4px 0 18px}.ldbar i{display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,#a78bfa,#67e8f9);transition:width .3s}
+.ldbar.ind i{width:35%;animation:ind 1.1s ease-in-out infinite}@keyframes ind{from{transform:translateX(-100%)}to{transform:translateX(300%)}}
+button.mini{padding:3px 10px;font-size:12px;margin-left:6px}
+#vic{position:fixed;inset:0;z-index:25;background:radial-gradient(900px 600px at 50% 0,rgba(124,92,255,.18),transparent 70%),#06060b;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:16px;animation:fade .4s;overflow:auto}
+#vicCv{border-radius:26px;box-shadow:0 50px 120px -40px #000,0 0 0 1px rgba(255,255,255,.08);max-width:100%}
+.vicbtns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .promo-row{display:flex;gap:10px;justify-content:center}
 .promo-row button{width:76px;height:76px;padding:6px;border-radius:16px;background:var(--light)}
 .promo-row button:hover{background:#fff}
@@ -197,10 +204,12 @@ button:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(167,139,250,.6)}
 </section>
 
 <div class="modal" id="promoM" hidden><div class="mbox"><h2>Promote to</h2><p>Pick a piece</p><div class="promo-row" id="promoRow"></div></div></div>
+<div id="vic" hidden><canvas id="vicCv" role="img"></canvas><div class="vicbtns" id="vicBtns"></div></div>
+<div class="modal" id="loadM" hidden><div class="mbox"><div class="ldav" id="ldIcon"></div><h2 id="ldTitle"></h2><p id="ldTxt"></p><div class="ldbar" id="ldWrap"><i id="ldBar"></i></div><div class="btns" id="ldBtns"></div></div></div>
 <div class="modal" id="overM" hidden><div class="mbox" id="overBox"></div></div>
 
 <script src="chess-engine.js?v=2"></script>
-<script src="../js/config.js?v=20261205c"></script>
+<script src="../js/config.js?v=20261206a"></script>
 <script type="module">
 /* Lumen accounts on the Chess page: posting wins and reading the leaderboard */
 import * as F from '../js/firebase.js';
@@ -212,7 +221,8 @@ if(CONF.firebase){try{
   window.ChessCloud={ready,get me(){return me},owner:()=>me?.uid==='P1z4pyemPiZqpS65YBTdzI469yO2',
     async submit(g){const snap=await F.getDoc(F.doc(db,'users',me.uid));const name=snap.exists()?snap.data().name:null;
       if(!name){const e=new Error('no profile');e.code='no-profile';throw e}
-      await F.setDoc(F.doc(db,'chessWins',me.uid+'_'+g.at),{uid:me.uid,name,lv:g.lv,you:g.you,moves:g.moves,at:F.serverTimestamp()})},
+      await F.setDoc(F.doc(db,'chessWins',me.uid+'_'+g.at),{uid:me.uid,name,lv:g.lv,you:g.you,moves:g.moves,at:F.serverTimestamp()});return name},
+    async get(id){const d=await F.getDoc(F.doc(db,'chessWins',id));if(!d.exists())return null;const x=d.data();return{id,uid:String(x.uid||''),name:String(x.name||'?'),lv:x.lv,you:x.you,moves:Array.isArray(x.moves)?x.moves.map(String):[],at:x.at?.toMillis?.()||0}},
     async list(){const s=await F.getDocs(F.query(F.collection(db,'chessWins'),F.orderBy('at','desc'),F.limit(1000)));
       return s.docs.map(d=>{const x=d.data();return{id:d.id,uid:String(x.uid||''),name:String(x.name||'?'),lv:x.lv,you:x.you,moves:Array.isArray(x.moves)?x.moves.map(String):[],at:x.at?.toMillis?.()||0}})},
     del:id=>F.deleteDoc(F.doc(db,'chessWins',id))};
@@ -273,12 +283,12 @@ $('#bots').onclick=e=>{const b=e.target.closest('[data-lv]');if(!b)return;prefs.
 $('#colorSeg').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;prefs.color=b.dataset.c;store.set('prefs',prefs);lobby()};
 $('#themeSeg').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;prefs.theme=b.dataset.t;store.set('prefs',prefs);applyTheme();lobby()};
 $('#playBtn').onclick=()=>start();
-$('#resumeBtn').onclick=()=>{G=loadGame();if(G)enterGame()};
+$('#resumeBtn').onclick=()=>{const g=loadGame();if(g)gate(g.lv,()=>{G=g;enterGame()})};
 $('#resumeNo').onclick=()=>{store.set('game',null);lobby()};
 function applyTheme(){document.body.className='th-'+prefs.theme}
 
 /* ---------- game ---------- */
-function start(){cancelBot();$('#think').textContent='';const you=prefs.color==='r'?(Math.random()<.5?'w':'b'):prefs.color;G={lv:prefs.bot,you,moves:[],sans:[],over:null,assisted:false,at:Date.now()};store.set('game',G);enterGame()}
+function start(){cancelBot();gate(prefs.bot,()=>{$('#think').textContent='';const you=prefs.color==='r'?(Math.random()<.5?'w':'b'):prefs.color;G={lv:prefs.bot,you,moves:[],sans:[],over:null,assisted:false,at:Date.now()};store.set('game',G);enterGame()})}
 function enterGame(){$('#lobby').hidden=true;$('#lbView').hidden=true;$('#game').hidden=false;$('#newBtn').textContent=G.review?'← Leaderboard':'New opponent';flipped=G.you==='b';rebuild();sizeBoard();drawSquares();fullPieces();update();document.title=`Chess vs ${botOf(G.lv).name} · Lumen`;
   if(!G.over&&turn()!==G.you)botMove()}
 const turn=()=>E.side?'b':'w';
@@ -324,7 +334,7 @@ function movesHTML(){if(!G.sans.length)return'<span class="empty">No moves yet. 
   for(let i=0;i<G.sans.length;i+=2)h+=`<span class="n">${i/2+1}.</span><span class="${i===G.sans.length-1?'cur':''}">${G.sans[i]}</span><span class="${i+1===G.sans.length-1?'cur':''}">${G.sans[i+1]||''}</span>`;return h}
 function update(){legalNow=G.over?[]:E.legal();highlight();players();$('#moves').innerHTML=movesHTML();const mw=$('.mv-wrap');mw.scrollTop=mw.scrollHeight;
   const b=botOf(G.lv),myTurn=turn()===G.you;
-  $('#status').innerHTML=G.over?`<span>🏁</span><span>${G.over.title}<small>${G.over.why}</small></span>`:myTurn?`<span>🎯</span><span>Your move${E.inCheck()?' (you\'re in check!)':''}<small>Drag a piece, or tap it and then a square</small></span>`:`<span>${b.emoji}</span><span>${b.name} is thinking<small>${b.boss?'Seeing further than you can…':'Hang on…'}</small></span>`;
+  $('#status').innerHTML=G.over?`<span>🏁</span><span>${G.over.title}<small>${G.over.why}${G.vic?.id&&!G.review?' <button class="mini" id="vicShow">🏅 Victory screen</button>':''}</small></span>`:myTurn?`<span>🎯</span><span>Your move${E.inCheck()?' (you\'re in check!)':''}<small>Drag a piece, or tap it and then a square</small></span>`:G.stuck?`<span>⚠️</span><span>${b.name}'s brain stopped<small>Your game is saved. <button class="mini" id="retryBtn">Try again</button></small></span>`:`<span>${b.emoji}</span><span>${b.name} is thinking<small>${b.boss?'Seeing further than you can…':'Hang on…'}</small></span>`;
   $('#assist').hidden=!G.assisted||!!G.over;
   $('#undoBtn').disabled=!G.moves.length||!!G.review;$('#hintBtn').disabled=!!G.over||!myTurn;$('#resignBtn').disabled=!!G.over;
   $('#soundBtn').textContent=prefs.sound?'🔊 Sound on':'🔇 Sound off'}
@@ -342,13 +352,12 @@ function checkEnd(){const L=E.legal();const b=botOf(G.lv);let r=null,why='';
   if(r)finish(r,why)}
 function finish(r,why){const b=botOf(G.lv);G.over={r,why,title:r==='w'?'You won!':r==='l'?`${b.name} won`:'Draw'};
   const counts=r!=='w'||!G.assisted;const s=stats[G.lv]||(stats[G.lv]={w:0,d:0,l:0});if(counts)s[r]++;store.set('stats',stats);store.set('game',G);
-  if(r==='w'&&counts)postWin(G);
-  cancelBot();$('#think').textContent='';sfx.end(r==='w');setTimeout(()=>showOver(r,why,counts),500)}
+  cancelBot();$('#think').textContent='';sfx.end(r==='w');
+  if(r==='w'&&counts){const g=G;setTimeout(()=>winFlow(g),500)}else setTimeout(()=>showOver(r,why,counts),500)}
 function showOver(r,why,counts){const b=botOf(G.lv),boss=b.boss&&r==='w'&&counts;
   $('#overBox').className='mbox'+(boss?(b.god?' god':' boss'):r==='w'?' win':'');
   $('#overBox').innerHTML=`<div class="big">${boss?(b.god?'🌌':'👑'):r==='w'?'🏆':r==='d'?'🤝':b.emoji}</div><h2>${boss?`You beat ${b.name}!`:r==='w'?'You won!':r==='d'?'Draw':`${b.name} wins`}</h2>
     <p>${why}${r==='w'&&!counts?' · with takebacks or hints, so it doesn\'t count. Try it clean!':boss?'. Almost nobody on Earth can do that. Screenshot it.':r==='l'&&b.boss?`. ${b.name} remains undefeated.`:r==='d'&&b.boss?`. A draw against ${b.name} is a huge result.`:''}</p>
-    ${G.lbMsg?`<p class="lbn" id="lbNote">${G.lbMsg}</p>`:'<p class="lbn" id="lbNote" hidden></p>'}
     <div class="btns"><button id="ovReview">See the board</button><button id="ovNew">Other opponent</button><button class="primary" id="ovAgain">Rematch</button></div>`;
   $('#overM').hidden=false;$('#ovReview').onclick=()=>{$('#overM').hidden=true};$('#ovNew').onclick=()=>{$('#overM').hidden=true;lobby()};
   $('#ovAgain').onclick=()=>{$('#overM').hidden=true;prefs.bot=G.lv;start()}}
@@ -377,7 +386,10 @@ function uciEngine(o){return{w:null,state:'off',running:null,want:null,stopping:
     (o.big?bigWasm(o.big,o.size,o.onProg).then(b=>{this.blobUrl=URL.createObjectURL(b);return o.url+'#'+encodeURIComponent(this.blobUrl)}):Promise.resolve(o.url))
       .then(u=>{if(this.tok===tok)this.start(u)},()=>{if(this.tok===tok)this.die()})},
   /* give up on this engine for good: anything waiting on it moves to the next engine down */
-  die(){const r=[this.running,this.want];this.kill();this.state='dead';for(const x of r)if(x&&!x.dead)x.fail?.()},
+  die(){const r=[this.running,this.want];this.kill();this.state='dead';for(const x of r)if(x&&!x.dead)x.fail?.();const ws=this.waiters||[];this.waiters=[];for(const [,j] of ws)j()},
+  /* resolves once the engine has loaded and answered; rejects if it can't load */
+  ready(){if(this.state==='ready')return Promise.resolve();if(this.state==='dead')this.state='off';
+    return new Promise((res,rej)=>{(this.waiters||(this.waiters=[])).push([res,rej]);this.init()})},
   start(u){let w;try{w=new Worker(u)}catch{this.die();return}
     this.w=w;
     const fail=()=>{if(this.w===w)this.die()};
@@ -385,7 +397,7 @@ function uciEngine(o){return{w:null,state:'off',running:null,want:null,stopping:
     w.onerror=e=>{e.preventDefault?.();fail()};
     w.onmessage=e=>{if(this.w!==w||typeof e.data!=='string')return;const l=e.data;
       if(l==='uciok'){w.postMessage('setoption name Hash value '+o.hash);w.postMessage('isready')}
-      else if(l==='readyok'&&this.state==='loading'){clearTimeout(this.loadTo);this.state='ready';if(this.blobUrl){URL.revokeObjectURL(this.blobUrl);this.blobUrl=null}this.pump()}
+      else if(l==='readyok'&&this.state==='loading'){clearTimeout(this.loadTo);this.state='ready';if(this.blobUrl){URL.revokeObjectURL(this.blobUrl);this.blobUrl=null}const ws=this.waiters||[];this.waiters=[];for(const [r] of ws)r();this.pump()}
       else if(l.startsWith('info ')&&l.includes(' depth ')){const r=this.running;if(r&&!r.dead)r.info?.(l)}
       else if(l.startsWith('bestmove')){clearTimeout(this.stopping);this.stopping=0;const r=this.running,t=l.split(/\s+/);this.running=null;
         if(r&&!r.dead)r.done(t[1],t[3]);this.pump()}};
@@ -393,7 +405,7 @@ function uciEngine(o){return{w:null,state:'off',running:null,want:null,stopping:
   kill(){this.tok=null;clearTimeout(this.loadTo);clearTimeout(this.stopping);this.stopping=0;try{this.w?.terminate()}catch{}
     if(this.blobUrl){URL.revokeObjectURL(this.blobUrl);this.blobUrl=null}this.w=null;this.state='off';this.running=null;this.want=null},
   /* one search at a time; a new request first stops whatever is running (a ponder, or a stale search) */
-  request(r){if(this.state==='dead'){r.fail?.();return}this.want=r;this.init();
+  request(r){if(this.state==='dead')this.state='off';this.want=r;this.init();
     if(this.running){this.running.dead=true;this.halt()}else this.pump()},
   pump(){if(this.state!=='ready'||this.running||!this.want)return;const r=this.running=this.want;this.want=null;
     if(r.fresh)this.w.postMessage('ucinewgame');
@@ -406,9 +418,18 @@ const MB=n=>Math.round(n/1048576);
 const ENG={
   7:uciEngine({url:'raghuvir/raghuvir.js?v=1',hash:64}),
   8:uciEngine({url:'zenith/zenith.js?v=1',big:'zenith/zenith.wasm?v=1',size:99169054,hash:navigator.deviceMemory&&navigator.deviceMemory<=4?32:128,loadMs:90000,
-    onProg:(g,t)=>{if(G&&G.lv===8&&!G.over)$('#think').textContent=`Downloading Zenith's brain · ${MB(g)} / ${MB(t)} MB (first time only)`}})};
-/* the engine that plays for this game's bot, falling back down the chain */
-function engFor(lv){for(let l=lv;l>=7;l--)if(ENG[l]&&ENG[l].state!=='dead')return {e:ENG[l],native:l===lv};return null}
+    onProg:(g,t)=>{if(!$('#loadM').hidden){$('#ldTxt').textContent=`Downloading Zenith's brain · ${MB(g)} of ${MB(t)} MB. This only happens once.`;$('#ldBar').style.width=Math.min(100,g/t*100)+'%'}}})};
+/* Raghuvir and Zenith only play with their own brain: no stand-ins. Before a game, wait for it to load. */
+let gateTok=0;
+function gate(lv,go){if(lv<7||ENG[lv].state==='ready'){go();return}const tok=++gateTok,b=botOf(lv),z=lv===8;
+  const show=(title,txt,btns,bar)=>{$('#ldIcon').innerHTML=avHTML(b);$('#ldTitle').textContent=title;$('#ldTxt').textContent=txt;$('#ldBtns').innerHTML=btns;$('#ldWrap').hidden=!bar;$('#loadM').hidden=false};
+  const load=()=>{$('#ldBar').style.width=z?'0%':'';$('#ldWrap').classList.toggle('ind',!z);
+    show(`Waking up ${b.name}…`,z?'Getting Zenith\'s brain ready…':'Loading his brain…','<button id="ldCancel">Cancel</button>',true);
+    ENG[lv].ready().then(()=>{if(tok!==gateTok)return;$('#loadM').hidden=true;go()},()=>{if(tok!==gateTok)return;
+      show(`${b.name} couldn't load`,`${b.name} only plays with his full brain, and it didn't load on this device. ${z?'It\'s a 95 MB download and needs a steady connection and a fair amount of memory (a computer works best).':'Check your connection and try again.'} You can't play him until it loads.`,
+        '<button id="ldBack">Pick another bot</button><button class="primary" id="ldRetry">Try again</button>',false)})};
+  load();
+  $('#ldBtns').onclick=e=>{const t=e.target.closest('button');if(!t)return;if(t.id==='ldRetry'){load();return}gateTok++;$('#loadM').hidden=true}}
 function ponder(e,expect){if(!G||G.over||G.review||e.noStop||!expect||document.hidden||turn()!==G.you)return;
   if(!E.fromUci(expect))return;e.request({moves:[...G.moves,expect],ms:45000,ponder:true,done:()=>{},fail:()=>{}})}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)for(const e of Object.values(ENG))if(e.running?.ponder)e.cancel()});
@@ -420,14 +441,10 @@ function botMove(){const id=++reqId;busy=true;update();clearTimeout(watchdog);
     W.onmessage=e=>{const d=e.data;if(d.id!==id)return;if(d.info){if(lv>=4)$('#think').textContent=`Looking ${d.info.depth} move${d.info.depth===1?'':'s'} ahead · ${fmtN(d.info.nodes)} positions`;return}
       $('#think').textContent=d.book?'Playing from its opening book':d.depth?`Looked ${d.depth} move${d.depth===1?'':'s'} ahead${d.nodes?` · ${fmtN(d.nodes)} positions`:''}`:'';done(d)};
     W.postMessage({id,cmd:'move',moves:G.moves,level:lv})};
-  const big=()=>{if(id!==reqId)return;const pick=engFor(G.lv);
-    if(!pick){G.fb=true;store.set('game',G);own(6);return}
-    if(!pick.native&&!G.fb){G.fb=true;store.set('game',G)}
-    const e=pick.e,n=G.moves.length,z=G.lv===8&&pick.native;
-    const ms=z?(n<6?1500:n<14?3500:5000):(n<6?1000:n<14?2200:3200);
-    if(e.state!=='ready'&&!(z&&e.state==='loading'))$('#think').textContent=`Waking up ${botOf(G.lv).name}…`;
+  const big=()=>{if(id!==reqId)return;const e=ENG[G.lv],n=G.moves.length,z=G.lv===8;
+    const ms=z?(n<6?1500:n<14?3500:5000):(n<6?1000:n<14?2200:3200);G.stuck=false;
     let last=null;clearTimeout(watchdog);
-    const backup=()=>{if(id!==reqId)return;clearTimeout(watchdog);e.kill();e.state='dead';big()};
+    const backup=()=>{if(id!==reqId)return;clearTimeout(watchdog);e.kill();busy=false;G.stuck=true;$('#think').textContent='';update()};
     watchdog=setTimeout(backup,ms+(e.state==='ready'?15000:z?300000:40000));
     e.request({moves:G.moves.slice(),ms,fresh:n<2,
       info:l=>{if(id!==reqId)return;const t=l.split(' '),g=k=>{const i=t.indexOf(k);return i<0?null:t[i+1]};const dp=+g('depth'),nd=+g('nodes'),mt=g('mate');if(!dp||!nd)return;
@@ -468,15 +485,13 @@ const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 /* the cloud module loads after this script; wait for it (it may never come if Lumen is offline) */
 function cloud(){return new Promise(res=>{if(window.ChessCloud)return res(window.ChessCloud);const t=setTimeout(()=>res(window.ChessCloud||null),8000);
   addEventListener('chesscloud',()=>{clearTimeout(t);res(window.ChessCloud||null)},{once:true})})}
+/* post a win; resolves to {id,name} or {err} */
 async function postWin(g){
-  const say=t=>{g.lbMsg=t;if(G===g){const n=$('#lbNote');if(n){n.innerHTML=t;n.hidden=false}}};
-  if(g.lv===6||g.review)return;
-  if(g.fb){say(`Not added to the leaderboard: ${botOf(g.lv).name}'s full brain didn't load on this device, so he played weaker than usual.`);return}
-  const C=await cloud();if(!C){say('The leaderboard isn\'t available right now.');return}
-  await C.ready;if(!C.me){say('Sign in to Lumen to put your wins on the leaderboard.');return}
-  say('Adding your win to the leaderboard…');
-  try{await C.submit({lv:g.lv,you:g.you,moves:g.moves.slice(),at:g.at||Date.now()});say('🏆 Added to the <a href="#" data-lb>leaderboard</a>.')}
-  catch(e){say(e.code==='no-profile'?'Finish setting up your Lumen profile to get on the leaderboard.':e.code==='permission-denied'?'Couldn\'t add it to the leaderboard: the site\'s database rules need updating (tell the admin).':'Couldn\'t reach the leaderboard. Check your connection.')}}
+  if(g.lv===6||g.review)return{err:'gone'};
+  const C=await cloud();if(!C)return{err:'off'};
+  await C.ready;if(!C.me)return{err:'signin'};
+  try{const at=g.at||Date.now();const name=await C.submit({lv:g.lv,you:g.you,moves:g.moves.slice(),at});return{id:C.me.uid+'_'+at,name}}
+  catch(e){return{err:e.code==='no-profile'?'profile':e.code==='permission-denied'?'rules':'net'}}}
 document.addEventListener('click',e=>{if(e.target.closest('[data-lb]')){e.preventDefault();$('#overM').hidden=true;openLB()}});
 
 /* checking a posted game: replay it (legal, ends with the bot checkmated, not already drawn) */
@@ -492,10 +507,10 @@ function evalPos(moves,extra){return new Promise(res=>{let sc=null;
   VE.request({moves,ms:150,extra,info:l=>{const t=l.split(' '),i=t.indexOf('score');if(i<0||t.includes('lowerbound')||t.includes('upperbound'))return;
       const v=+t[i+2];sc=t[i+1]==='mate'?(v>0?1000:-1000):Math.max(-1000,Math.min(1000,v))},
     done:()=>res(sc),fail:()=>res(null)})})}
-async function deepCheck(d){let lost=0,n=0;
+async function deepCheck(d,alive=()=>LBV.open,step){let lost=0,n=0;
   for(let i=0;i<d.moves.length;i++){if((i%2?'b':'w')===d.you)continue;
     const pre=d.moves.slice(0,i),best=await evalPos(pre),played=await evalPos(pre,' searchmoves '+d.moves[i]);
-    if(!LBV.open)return null;if(best==null||played==null)return 'unk';
+    if(!alive())return null;step?.(i+1,d.moves.length);if(best==null||played==null)return 'unk';
     if(best>-600){const loss=Math.max(0,best-played);if(loss>250)return 'bad';lost+=Math.min(loss,300);n++}}
   return n&&lost/n>60?'bad':'ok'}
 const LBV={docs:[],open:false,openRow:null,checks:store.get('checks',{}),busy:false};
@@ -526,15 +541,115 @@ function renderLB(){const C=window.ChessCloud,mine=C?.me?.uid,P=new Map();
   let rank=0;const body=rows.map(p=>{const rk=p.tot?++rank:null;
     const cells=LBB().map(b=>{const n=p.w[b.lv]||0;return`<span>${n?`<b class="n${b.god?' gd':b.boss?' bs':''}">${n}</b>`:p.pend[b.lv]?'<i class="pd" title="Being checked">…</i>':'<span class="z">·</span>'}</span>`}).join('');
     const open=LBV.openRow===p.uid;
-    const det=open?`<div class="lbd">${p.games.map(d=>{const b=botOf(d.lv);return`<div class="lbg">${avHTML(b)}<span>Beat <b>${b.name}</b> as ${d.you==='w'?'White':'Black'} in ${Math.ceil(d.moves.length/2)} moves</span><span class="dt">${d.at?new Date(d.at).toLocaleDateString():''}</span>${CHIP[d.st]||''}<button data-view="${esc(d.id)}">View game</button>${C?.owner()||d.uid===mine?`<button data-del="${esc(d.id)}" title="Remove this win">🗑</button>`:''}</div>`}).join('')}</div>`:'';
+    const det=open?`<div class="lbd">${p.games.map(d=>{const b=botOf(d.lv);return`<div class="lbg">${avHTML(b)}<span>Beat <b>${b.name}</b> as ${d.you==='w'?'White':'Black'} in ${Math.ceil(d.moves.length/2)} moves</span><span class="dt">${d.at?new Date(d.at).toLocaleDateString():''}</span>${CHIP[d.st]||''}<button data-vic="${esc(d.id)}" title="Victory screen">🏅</button><button data-view="${esc(d.id)}">View game</button>${C?.owner()||d.uid===mine?`<button data-del="${esc(d.id)}" title="Remove this win">🗑</button>`:''}</div>`}).join('')}</div>`:'';
     return`<div class="lbr lbp${p.uid===mine?' me':''}" data-row="${esc(p.uid)}"><span class="rk${rk&&rk<=3?' r'+rk:''}">${rk||'–'}</span><span>${esc(p.name)}${p.uid===mine?' <small style="color:var(--mute);font-weight:500">(you)</small>':''}</span>${cells}<span><b>${p.tot}</b></span></div>${det}`}).join('');
   $('#lbBody').innerHTML=sum+`<div class="lbwrap"><div class="lbt">${hd}${body}</div></div>`}
 $('#lbBody').onclick=async e=>{const v=e.target.closest('[data-view]'),dl=e.target.closest('[data-del]'),row=e.target.closest('[data-row]');
   if(v){const d=LBV.docs.find(x=>x.id===v.dataset.view);if(d)viewGame(d);return}
+  const vc=e.target.closest('[data-vic]');if(vc){openWin(vc.dataset.vic);return}
   if(dl){if(!confirm('Remove this win from the leaderboard?'))return;try{await window.ChessCloud.del(dl.dataset.del);LBV.docs=LBV.docs.filter(x=>x.id!==dl.dataset.del);renderLB()}catch{toast('Couldn\'t remove it')}return}
   if(row){LBV.openRow=LBV.openRow===row.dataset.row?null:row.dataset.row;renderLB()}};
 function viewGame(d){const r=replay(d.moves);if(!r){toast('That game doesn\'t replay');return}LBV.open=false;cancelBot();
   G={lv:d.lv,you:d.you,moves:d.moves.slice(),sans:r.sans,over:{r:'w',why:r.mate?'Checkmate':'',title:`${d.name} won`},assisted:false,review:{name:d.name}};enterGame()}
+
+/* ---------- victory screen ----------
+   Drawn on a canvas, so there is no page text to edit with "Inspect element". The real proof is the link:
+   anyone on Lumen who opens it sees the win loaded from the database and re-checked on their own device. */
+const V={o:null,raf:0,parts:[],t0:0,w:0,h:0,dpr:1};
+const proofCode=(id,moves)=>{let h1=2166136261,h2=5381;const t=id+'|'+moves.join(' ');for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);h1=Math.imul(h1^c,16777619);h2=Math.imul(h2,33)^c}
+  const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',f=x=>{x>>>=0;let r='';for(let i=0;i<4;i++){r+=A[x%32];x=Math.floor(x/32)}return r};return f(h1)+'-'+f(h2)};
+const winLink=id=>location.origin+location.pathname+'#win='+encodeURIComponent(id);
+function showVictory(o){V.o=o;V.t0=performance.now();$('#vic').hidden=false;sizeVic();
+  const b=o.lv?botOf(o.lv):null,boss=b?.boss,n=boss?(b.god?220:170):110;
+  V.parts=Array.from({length:n},(_,i)=>({x:Math.random(),y:i<n*.45?.45+Math.random()*.1:Math.random(),vx:(Math.random()-.5)*(i<n*.45?.012:.0008),vy:i<n*.45?-.004-Math.random()*.014:-.0004-Math.random()*.0012,
+    r:Math.random()*2.6+.8,c:Math.random(),tw:Math.random()*6,conf:i<n*.45,rot:Math.random()*6}));
+  if(!V.raf)V.raf=requestAnimationFrame(drawVic);vicButtons();(document.fonts?.ready||Promise.resolve()).then(()=>{})}
+function setVic(patch){if(!V.o)return;Object.assign(V.o,patch);vicButtons()}
+function hideVictory(){$('#vic').hidden=true;cancelAnimationFrame(V.raf);V.raf=0;V.o=null}
+function sizeVic(){const w=Math.min(innerWidth-32,980),h=Math.max(330,Math.min(innerHeight-120,Math.round(w*.62)));V.dpr=Math.min(2,devicePixelRatio||1);
+  const c=$('#vicCv');c.width=w*V.dpr;c.height=h*V.dpr;c.style.width=w+'px';c.style.height=h+'px';V.w=w;V.h=h}
+addEventListener('resize',()=>{if(V.o)sizeVic()});
+const STAT={ok:['✓  VERIFIED BY LUMEN','#4ade80'],checking:['CHECKING EVERY MOVE…','#cbd5e1'],posting:['SAVING YOUR WIN…','#cbd5e1'],loading:['LOADING THE WIN…','#cbd5e1'],
+  bad:['⚠  THIS WIN DIDN\'T CHECK OUT','#f87171'],unk:['COULDN\'T CHECK IT YET','#cbd5e1'],signin:['SIGN IN TO LUMEN TO CHECK THIS WIN','#fbbf24'],missing:['THIS WIN DOESN\'T EXIST','#f87171'],
+  signinMine:['NOT RECORDED · SIGN IN TO LUMEN','#fbbf24'],off:['NOT RECORDED · LUMEN IS OFFLINE','#fbbf24'],rules:['NOT RECORDED · DATABASE RULES NEED UPDATING','#fbbf24'],
+  net:['NOT RECORDED · NO CONNECTION','#fbbf24'],profile:['NOT RECORDED · FINISH YOUR LUMEN PROFILE','#fbbf24']};
+function drawVic(ts){V.raf=V.o?requestAnimationFrame(drawVic):0;if(!V.o)return;const o=V.o,c=$('#vicCv'),x=c.getContext('2d'),W=V.w,H=V.h,t=(ts-V.t0)/1000;
+  x.setTransform(V.dpr,0,0,V.dpr,0,0);const b=o.lv?botOf(o.lv):null,g=b?b.g:['#c4b5fd','#7c5cff'],boss=!!b?.boss;
+  // background
+  let gr=x.createLinearGradient(0,0,W,H);gr.addColorStop(0,'#0d0b18');gr.addColorStop(1,'#07070d');x.fillStyle=gr;x.fillRect(0,0,W,H);
+  for(const [cx,cy,col,rad] of [[.18,.1,g[0],.75],[.85,.95,g[1],.8]]){const rg=x.createRadialGradient(cx*W,cy*H,0,cx*W,cy*H,rad*W);rg.addColorStop(0,col+'55');rg.addColorStop(1,col+'00');x.fillStyle=rg;x.fillRect(0,0,W,H)}
+  // light rays behind the emblem
+  const ex=W/2,ey=H*.3;x.save();x.translate(ex,ey);x.rotate(t*.12);for(let i=0;i<14;i++){x.rotate(Math.PI/7);x.fillStyle=`rgba(255,255,255,${boss?.05:.03})`;x.beginPath();x.moveTo(0,0);x.lineTo(W,-W*.06);x.lineTo(W,W*.06);x.fill()}x.restore();
+  // particles + confetti
+  for(const p of V.parts){p.x+=p.vx;p.y+=p.vy;if(p.conf){p.vy+=.00022;p.vx*=.995;p.rot+=.08}if(p.y<-.05){p.y=1.05;p.x=Math.random()}if(p.y>1.1){p.conf=false;p.y=1.05;p.vy=-.0004-Math.random()*.0012;p.vx=(Math.random()-.5)*.0008}
+    const col=p.c<.5?g[0]:p.c<.8?g[1]:'#ffffff',a=p.conf?1:.35+.35*Math.sin(t*2+p.tw);x.globalAlpha=Math.max(0,a);x.fillStyle=col;
+    if(p.conf){x.save();x.translate(p.x*W,p.y*H);x.rotate(p.rot);x.fillRect(-p.r*1.6,-p.r,p.r*3.2,p.r*2);x.restore()}else{x.beginPath();x.arc(p.x*W,p.y*H,p.r,0,7);x.fill()}}
+  x.globalAlpha=1;
+  // emblem
+  const er=Math.min(W,H)*.12,pulse=1+.04*Math.sin(t*3);x.save();x.translate(ex,ey);x.scale(pulse,pulse);
+  x.shadowColor=g[1];x.shadowBlur=40;let eg=x.createLinearGradient(-er,-er,er,er);eg.addColorStop(0,g[0]);eg.addColorStop(1,g[1]);x.fillStyle=eg;
+  x.beginPath();x.roundRect?x.roundRect(-er,-er,er*2,er*2,er*.45):x.rect(-er,-er,er*2,er*2);x.fill();x.shadowBlur=0;
+  x.font=`${er*1.15}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(b?b.emoji:'♟️',0,er*.06);x.restore();
+  // ring
+  x.strokeStyle='rgba(255,255,255,.25)';x.lineWidth=2;x.beginPath();x.arc(ex,ey,er*1.55,t*1.2,t*1.2+Math.PI*1.3);x.stroke();
+  x.textAlign='center';x.textBaseline='alphabetic';
+  const T=(txt,size,y,fill,weight=800,track=0)=>{x.font=`${weight} ${size}px "Inter Tight",system-ui,sans-serif`;if('letterSpacing' in x)x.letterSpacing=track+'px';x.fillStyle=fill;x.fillText(txt,W/2,y,W*.92)};
+  // headline
+  const big=Math.min(W*.085,H*.15),intro=Math.min(1,t/.6),y0=H*.6;
+  if(o.status==='signin'){T('A Lumen Chess win',big*.7,y0,'#fff');T('Sign in to Lumen, then open this link again to see it and check it.',Math.max(13,W*.02),y0+big*.6,'rgba(244,242,238,.7)',500)}
+  else if(o.status==='missing'){T('No win here',big*.7,y0,'#fff');T('This link points to a win that doesn\'t exist or was removed.',Math.max(13,W*.02),y0+big*.6,'rgba(244,242,238,.7)',500)}
+  else if(b){x.save();x.globalAlpha=intro;const hg=x.createLinearGradient(W*.2,0,W*.8,0);hg.addColorStop(0,'#fff');hg.addColorStop(.5,g[0]);hg.addColorStop(1,'#fff');
+    T(`${b.name.toUpperCase()} DEFEATED`,big,y0+(1-intro)*20,hg,900,big*.04);x.restore();
+    T(`${o.name||'You'} beat ${b.name}${boss?` · ${b.title.split('·')[0].trim()}`:''}`,Math.max(15,big*.32),y0+big*.62,'#f4f2ee',700);
+    T(`as ${o.you==='w'?'White':'Black'} · ${Math.ceil((o.moves||[]).length/2)} moves${o.at?' · '+new Date(o.at).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}):''}`,Math.max(13,big*.24),y0+big*1.05,'rgba(244,242,238,.6)',500)}
+  // status pill
+  const st=STAT[o.status]||STAT.loading;let label=st[0];if(o.status==='checking'&&o.prog)label=`CHECKING EVERY MOVE… ${Math.round(o.prog*100)}%`;
+  x.font=`800 ${Math.max(11,W*.0145)}px "Inter Tight",system-ui,sans-serif`;if('letterSpacing' in x)x.letterSpacing='1.5px';
+  const pw=x.measureText(label).width+36,ph=Math.max(28,W*.036),py=H-ph-(o.id?H*.1:H*.06);
+  x.fillStyle=st[1]+'22';x.strokeStyle=st[1]+'88';x.lineWidth=1.5;x.beginPath();x.roundRect?x.roundRect(W/2-pw/2,py,pw,ph,ph/2):x.rect(W/2-pw/2,py,pw,ph);x.fill();x.stroke();
+  x.fillStyle=st[1];x.textBaseline='middle';x.fillText(label,W/2,py+ph/2+1);x.textBaseline='alphabetic';
+  if(o.id&&o.moves){x.font=`600 ${Math.max(10,W*.012)}px "Inter Tight",system-ui,sans-serif`;if('letterSpacing' in x)x.letterSpacing='1px';x.fillStyle='rgba(244,242,238,.45)';
+    x.fillText(`PROOF ${proofCode(o.id,o.moves)} · OPEN THE PROOF LINK ON LUMEN TO CHECK IT YOURSELF`,W/2,H-H*.045,W*.92)}
+  x.font=`800 ${Math.max(10,W*.012)}px "Inter Tight",system-ui,sans-serif`;if('letterSpacing' in x)x.letterSpacing='3px';x.fillStyle='rgba(244,242,238,.35)';x.textAlign='left';x.fillText('LUMEN CHESS',W*.04,H*.08);if('letterSpacing' in x)x.letterSpacing='0px';
+  c.setAttribute('aria-label',o.status==='ok'&&b?`Verified: ${o.name} beat ${b.name}`:'Lumen Chess win')}
+function vicButtons(){const o=V.o;if(!o)return;const b=o.lv?botOf(o.lv):null,h=[];
+  if(o.id&&!['missing','signin'].includes(o.status))h.push('<button data-v="copy">🔗 Copy proof link</button>');
+  if(o.mine)h.push('<button data-v="board">See the board</button>','<button data-v="lb">🏆 Leaderboard</button>',`<button class="primary" data-v="again">Rematch</button>`);
+  else{if(o.status==='signin')h.push('<button data-v="lumen">Open Lumen</button>');if(o.moves&&o.lv)h.push('<button data-v="view">View the game</button>');
+    h.push('<button data-v="lb">🏆 Leaderboard</button>');if(b)h.push(`<button class="primary" data-v="play">Play ${b.name}</button>`);else h.push('<button class="primary" data-v="close">Close</button>')}
+  $('#vicBtns').innerHTML=h.join('')}
+$('#vicBtns').onclick=async e=>{const t=e.target.closest('[data-v]');if(!t||!V.o)return;const o=V.o,a=t.dataset.v;
+  if(a==='copy'){try{await navigator.clipboard.writeText(winLink(o.id));toast('Proof link copied. Anyone on Lumen can open it to check the win.')}catch{prompt('Copy this proof link:',winLink(o.id))}return}
+  clearWinHash();hideVictory();
+  if(a==='board'){update();return}
+  if(a==='again'){prefs.bot=o.lv;start();return}
+  if(a==='lb'){openLB();return}
+  if(a==='lumen'){location.href='../index.html';return}
+  if(a==='view'){viewGame(o);return}
+  if(a==='play'){prefs.bot=o.lv;store.set('prefs',prefs)}
+  lobby()};
+function clearWinHash(){if(/^#win=/.test(location.hash))history.replaceState(null,'',location.pathname+location.search)}
+/* check a posted win from scratch (never from a saved result), updating the screen as it goes */
+async function checkWin(o){const live=()=>V.o===o;
+  const r=replay(o.moves||[]);if(!r||!r.mate||r.loser===o.you||![1,2,3,4,5,7,8].includes(o.lv)){if(live())setVic({status:'bad'});return}
+  if(o.lv<7){if(live())setVic({status:'ok'});return}
+  setVic({status:'checking',prog:0});const res=await deepCheck(o,live,(i,n)=>{if(live())V.o.prog=i/n});
+  if(res&&live()){setVic({status:res});if(res!=='unk'){LBV.checks[o.id]=res;store.set('checks',LBV.checks)}}}
+/* your own win, straight after the game */
+async function winFlow(g){const o={lv:g.lv,you:g.you,moves:g.moves.slice(),at:Date.now(),status:'posting',mine:true,name:'You'};showVictory(o);
+  const res=await postWin(g);if(V.o!==o)return;
+  if(res.err){setVic({status:res.err==='signin'?'signinMine':res.err==='gone'?'unk':res.err});return}
+  g.vic={id:res.id};store.set('game',g);setVic({id:res.id,name:res.name});checkWin(o)}
+/* someone's proof link (or a 🏅 on the leaderboard) */
+async function openWin(id){cancelBot();const o={status:'loading',mine:false,id};showVictory(o);
+  const C=await cloud();if(V.o!==o)return;if(!C){setVic({status:'off'});return}
+  await C.ready;if(V.o!==o)return;if(!C.me){setVic({status:'signin'});return}
+  let d=null;try{d=await C.get(id)}catch{}if(V.o!==o)return;if(!d){setVic({status:'missing'});return}
+  Object.assign(o,{lv:d.lv,you:d.you,moves:d.moves,at:d.at,name:d.name,mine:false});V.t0=performance.now();showVictory(o);checkWin(o)}
+function routeWin(){const m=location.hash.match(/^#win=(.+)$/);if(m)openWin(decodeURIComponent(m[1]))}
+addEventListener('hashchange',routeWin);
+document.addEventListener('click',e=>{if(e.target.closest('#retryBtn')&&G&&G.stuck){G.stuck=false;botMove()}
+  if(e.target.closest('#vicShow')&&G?.vic?.id)openWin(G.vic.id)});
 
 /* ---------- controls ---------- */
 $('#undoBtn').onclick=()=>{if(!G.moves.length||G.review)return;cancelBot();
@@ -550,7 +665,7 @@ $('#soundBtn').onclick=()=>{prefs.sound=!prefs.sound;store.set('prefs',prefs);up
 addEventListener('keydown',e=>{if($('#game').hidden||e.target.closest('input,textarea'))return;if(e.key==='f'||e.key==='F')$('#flipBtn').click()});
 function toast(t){const el=document.createElement('div');el.className='toast';el.textContent=t;document.body.appendChild(el);setTimeout(()=>el.remove(),1800)}
 
-applyTheme();lobby();
+applyTheme();lobby();routeWin();
 </script>
 </body>
 </html>

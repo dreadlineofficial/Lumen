@@ -296,8 +296,8 @@ document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g
 function guideKeys(){$$('.k-study').forEach(k=>k.textContent=cfg.studyKey);$$('.k-swap').forEach(k=>k.textContent=cfg.swapKey);$$('.k-panic').forEach(k=>k.textContent=cfg.panicKey)}
 
 /* ---------- What's New (shown when you come back from study mode or a cover page) ---------- */
-const NEWS={id:'2026-12-05c',items:[
-  ['🏆','Chess leaderboard + Zenith','Every win against a chess bot now goes on a leaderboard (games are checked, so no fakes). And meet Zenith, the strongest bot on Lumen: Raghuvir\'s master.','games'],
+const NEWS={id:'2026-12-06a',items:[
+  ['🏆','Chess leaderboard + Zenith','Every win against a chess bot now goes on a leaderboard and gets a victory screen with a proof link anyone can check, so no fakes. And meet Zenith, the strongest bot on Lumen: Raghuvir\'s master.','games'],
   ['♟️','Chess is here','Play six bots, from Pip (just learned the rules) to Raghuvir, who has never lost. Nobody beats Raghuvir. Find it in Games.','games'],
   ['🛠','Buying fixed, and a faster Lumen','Purchases no longer fail because of an old setting on your account, the Store matches the rest of Lumen, and scrolling is much smoother.','shop'],
   ['🛍','The new Lumen Store','Games, ebooks, documents and more from Lumen creators, with a cart, wishlist and reviews. Creators can sell their own things too.','shop'],
